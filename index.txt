@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Peugeot 2008">
+<title>Peugeot 2008</title>
+<style>
+  :root {
+    --bg: #0b0d10;
+    --card: #151921;
+    --card-border: #222834;
+    --accent: #ff6b00;
+    --accent-glow: rgba(255, 107, 0, 0.25);
+    --text: #f3f5f8;
+    --muted: #8b95a5;
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 16px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+  }
+  .title-block h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--green);
+    background: rgba(34, 197, 94, 0.12);
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-top: 4px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .refresh-btn {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .refresh-btn:active { transform: scale(0.94); }
+
+  .car-hero {
+    background: radial-gradient(circle at 50% 60%, var(--accent-glow), var(--card) 72%);
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    padding: 18px 16px;
+    text-align: center;
+    position: relative;
+  }
+  .car-hero img {
+    width: 100%;
+    max-height: 155px;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 18px rgba(0,0,0,0.65));
+  }
+  .car-placeholder {
+    height: 130px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .hero-badges {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    font-size: 13px;
+  }
+  .hero-badges span b { color: var(--accent); font-weight: 600; }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .btn {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    padding: 15px 12px;
+    border-radius: 18px;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-start {
+    background: linear-gradient(135deg, #ff6b00, #e04f00);
+    border: none;
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(255, 107, 0, 0.3);
+  }
+  .btn-stop { border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding-bottom: 16px;
+  }
+  .sensor {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sensor-label { font-size: 12px; color: var(--muted); }
+  .sensor-val { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .sensor-val small { font-size: 13px; font-weight: 500; color: var(--muted); }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f2633;
+    border: 1px solid var(--accent);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 14px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="title-block">
+      <h1>Peugeot 2008</h1>
+      <div class="status-pill"><span class="dot"></span><span id="guardStatus">На охране • ДВС выкл</span></div>
+    </div>
+    <button class="refresh-btn" onclick="runShortcut('StarLine_Status', 'Запрос данных...')">↻</button>
+  </div>
+
+  <div class="car-hero">
+    <!-- Сюда можно вставить ссылку на PNG-картинку оранжевого Peugeot 2008 без фона -->
+    <div class="car-placeholder">
+      <div style="font-size:34px; margin-bottom:6px;">🚙</div>
+      PEUGEOT 2008 • FUSION ORANGE
+    </div>
+    <div class="hero-badges">
+      <span>АКБ: <b id="valVolt">12.6 В</b></span>
+      <span>GSM: <b id="valGsm">24 / 31</b></span>
+      <span>SIM: <b id="valSim">340 ₽</b></span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-start" onclick="runShortcut('StarLine_Start', 'Запуск двигателя...')">🔥 Завести</button>
+    <button class="btn btn-stop" onclick="runShortcut('StarLine_Stop', 'Остановка ДВС...')">⏹ Заглушить</button>
+    <button class="btn" onclick="runShortcut('StarLine_Arm', 'Закрытие замков...')">🔒 Закрыть</button>
+    <button class="btn" onclick="runShortcut('StarLine_Disarm', 'Открытие замков...')">🔓 Открыть</button>
+  </div>
+
+  <div class="grid">
+    <div class="sensor">
+      <span class="sensor-label">Температура ДВС</span>
+      <span class="sensor-val" id="valEngine">+18 <small>°C</small></span>
+    </div>
+    <div class="sensor">
+      <span class="sensor-label">Температура салона</span>
+      <span class="sensor-val" id="valCabin">+21 <small>°C</small></span>
+    </div>
+    <div class="sensor">
+      <span class="sensor-label">Пробег</span>
+      <span class="sensor-val" id="valOdo">48 320 <small>км</small></span>
+    </div>
+    <div class="sensor">
+      <span class="sensor-label">Запас топлива</span>
+      <span class="sensor-val" id="valFuel">65 <small>%</small></span>
+    </div>
+    <div class="sensor">
+      <span class="sensor-label">Напряжение АКБ</span>
+      <span class="sensor-val" id="valVoltCard">12.6 <small>В</small></span>
+    </div>
+    <div class="sensor">
+      <span class="sensor-label">Сигнал GSM / SIM</span>
+      <span class="sensor-val" id="valSignalCard">78% <small>• 340₽</small></span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Команда отправлена</div>
+
+<script>
+  function showToast(text) {
+    const t = document.getElementById('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function runShortcut(shortcutName, message) {
+    showToast(message);
+    window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}`;
+  }
+
+  // Подстановка реальных данных из URL-параметров (когда Команда iOS возвращает ответ)
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('engine')) document.getElementById('valEngine').innerHTML = `${params.get('engine')} <small>°C</small>`;
+  if (params.get('cabin')) document.getElementById('valCabin').innerHTML = `${params.get('cabin')} <small>°C</small>`;
+  if (params.get('odo')) document.getElementById('valOdo').innerHTML = `${params.get('odo')} <small>км</small>`;
+  if (params.get('fuel')) document.getElementById('valFuel').innerHTML = `${params.get('fuel')} <small>%</small>`;
+  if (params.get('volt')) {
+    document.getElementById('valVolt').textContent = `${params.get('volt')} В`;
+    document.getElementById('valVoltCard').innerHTML = `${params.get('volt')} <small>В</small>`;
+  }
+  if (params.get('gsm')) document.getElementById('valGsm').textContent = params.get('gsm');
+  if (params.get('sim')) document.getElementById('valSim').textContent = `${params.get('sim')} ₽`;
+  if (params.get('status')) document.getElementById('guardStatus').textContent = params.get('status');
+</script>
+</body>
+</html>
