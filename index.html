@@ -2,335 +2,90 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Peugeot 2008">
 <link rel="apple-touch-icon" href="IMG_4176.png">
 <title>Peugeot 2008</title>
 <style>
-  :root {
-    --bg: #050608;
-    --glass: rgba(20, 23, 30, 0.78);
-    --border: rgba(255, 255, 255, 0.08);
-    --accent: #ff6b00;
-    --accent-soft: rgba(255, 107, 0, 0.22);
-    --text: #f8fafc;
-    --muted: #7c8594;
-    --green: #10b981;
-    --red: #ef4444;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
-  body {
-    background: radial-gradient(circle at 50% 28%, #1a110a 0%, var(--bg) 58%);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-    padding: calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 18px) 18px;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    overflow-x: hidden;
-  }
-
-  /* Верхняя панель */
-  .top-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .brand-tag {
-    font-size: 11px;
-    letter-spacing: 2.2px;
-    color: var(--accent);
-    font-weight: 700;
-    text-transform: uppercase;
-  }
-  .car-name {
-    font-size: 25px;
-    font-weight: 800;
-    letter-spacing: -0.4px;
-    margin-top: 1px;
-  }
-  .status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 5px;
-    padding: 4px 10px;
-    border-radius: 20px;
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.28);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--green);
-  }
-  .pulse-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--green);
-    box-shadow: 0 0 8px var(--green);
-  }
-  .sync-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 14px;
-    background: var(--glass);
-    border: 1px solid var(--border);
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    backdrop-filter: blur(12px);
-    cursor: pointer;
-    transition: 0.2s;
-  }
-  .sync-btn:active { transform: scale(0.92); border-color: var(--accent); }
-
-  /* Сцена с авто и подиумом */
-  .hero-stage {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin: 4px 0;
-    padding: 8px 0;
-  }
-  .podium-ring {
-    position: absolute;
-    bottom: 14px;
-    width: 280px;
-    height: 54px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 107, 0, 0.35);
-    box-shadow: 0 0 35px rgba(255, 107, 0, 0.28), inset 0 0 20px rgba(255, 107, 0, 0.18);
-    transform: rotateX(62deg);
-    z-index: 0;
-  }
-  .hero-stage img {
-    width: 95%;
-    max-height: 175px;
-    object-fit: contain;
-    position: relative;
-    z-index: 1;
-    filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.85));
-  }
-
-  /* Мини-полоса связи и АКБ */
-  .telemetry-strip {
-    display: flex;
-    justify-content: space-between;
-    background: var(--glass);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 10px 16px;
-    backdrop-filter: blur(12px);
-  }
-  .t-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .t-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
-  .t-val { font-size: 13px; font-weight: 700; color: var(--text); }
-  .t-val.accent { color: var(--accent); }
-
-  /* Пульт запуска двигателя */
-  .cockpit-hub {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 8px;
-  }
-  .lock-btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 7px;
-    background: none;
-    border: none;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .lock-circle {
-    width: 56px;
-    height: 56px;
-    border-radius: 18px;
-    background: var(--glass);
-    border: 1px solid var(--border);
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: 0.15s;
-  }
-  .lock-btn:active .lock-circle { transform: scale(0.92); border-color: var(--accent); color: var(--accent); }
-
-  .start-ring {
-    width: 112px;
-    height: 112px;
-    border-radius: 50%;
-    padding: 5px;
-    background: conic-gradient(from 180deg, #ff6b00, #ff9e44, #9a3412, #ff6b00);
-    box-shadow: 0 0 32px rgba(255, 107, 0, 0.35);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .start-core {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 25%, #262b36, #0c0e12);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    cursor: pointer;
-    transition: 0.15s;
-  }
-  .start-core:active { transform: scale(0.94); }
-  .start-core svg { color: var(--accent); margin-bottom: 2px; }
-  .start-core small { font-size: 9px; letter-spacing: 1.5px; color: var(--muted); font-weight: 700; }
-  .start-core span { font-size: 14px; font-weight: 800; letter-spacing: 1px; }
-
-  .stop-wrap { display: flex; justify-content: center; margin-top: -2px; margin-bottom: 6px; }
-  .stop-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(239, 68, 68, 0.1);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-    color: #fca5a5;
-    padding: 7px 18px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    cursor: pointer;
-  }
-  .stop-btn:active { transform: scale(0.95); background: rgba(239, 68, 68, 0.22); }
-
-  /* Сетка датчиков */
-  .sensors-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .s-box {
-    background: var(--glass);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 13px 14px;
-    backdrop-filter: blur(12px);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .s-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 600;
-  }
-  .s-top svg { color: var(--accent); opacity: 0.85; }
-  .s-num {
-    font-size: 20px;
-    font-weight: 800;
-    margin-top: 6px;
-    letter-spacing: -0.3px;
-  }
-  .s-num small { font-size: 12px; font-weight: 600; color: var(--muted); }
-  .fuel-bar {
-    width: 100%;
-    height: 4px;
-    background: rgba(255,255,255,0.08);
-    border-radius: 4px;
-    margin-top: 6px;
-    overflow: hidden;
-  }
-  .fuel-progress {
-    height: 100%;
-    width: 65%;
-    background: linear-gradient(90deg, var(--accent), #fb923c);
-    border-radius: 4px;
-  }
-
-  .toast {
-    position: fixed;
-    top: 56px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #181b22;
-    border: 1px solid var(--accent);
-    color: #fff;
-    padding: 9px 18px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s;
-    z-index: 100;
-  }
-  .toast.show { opacity: 1; }
+:root{--bg:#050608;--glass:rgba(20,23,30,.88);--brd:rgba(255,255,255,.09);--acc:#ff6b00;--txt:#f8fafc;--mut:#7c8594;--grn:#10b981}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+body{background:radial-gradient(circle at 50% 25%,#1d120a 0%,var(--bg) 58%);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 16px);min-height:100vh;display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:11px;letter-spacing:2px;color:var(--acc);font-weight:700}
+.name{font-size:24px;font-weight:800}
+.badge{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:4px 10px;border-radius:20px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.28);font-size:11px;font-weight:600;color:var(--grn)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--grn);box-shadow:0 0 8px var(--grn)}
+.sync{width:40px;height:40px;border-radius:13px;background:var(--glass);border:1px solid var(--brd);color:var(--txt);font-size:18px;display:flex;align-items:center;justify-content:center}
+.hero{position:relative;display:flex;justify-content:center;align-items:center;margin:2px 0}
+.ring{position:absolute;bottom:10px;width:270px;height:48px;border-radius:50%;border:1px solid rgba(255,107,0,.38);box-shadow:0 0 32px rgba(255,107,0,.28),inset 0 0 18px rgba(255,107,0,.18);transform:rotateX(62deg)}
+.hero img{width:92%;max-height:165px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 14px 20px rgba(0,0,0,.85))}
+.strip{display:flex;justify-content:space-between;background:var(--glass);border:1px solid var(--brd);border-radius:15px;padding:9px 16px}
+.ti{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tl{font-size:10px;color:var(--mut);text-transform:uppercase}
+.tv{font-size:13px;font-weight:700}.tv.acc{color:var(--acc)}
+.hub{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 6px}
+.lbtn{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;color:var(--mut);font-size:11px;font-weight:600}
+.lc{width:54px;height:54px;border-radius:17px;background:var(--glass);border:1px solid var(--brd);color:var(--txt);font-size:19px;display:flex;align-items:center;justify-content:center}
+.sring{width:106px;height:106px;border-radius:50%;padding:5px;background:conic-gradient(from 180deg,#ff6b00,#ff9e44,#9a3412,#ff6b00);box-shadow:0 0 28px rgba(255,107,0,.35);display:flex;align-items:center;justify-content:center}
+.score{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#262b36,#0c0e12);border:1px solid rgba(255,255,255,.12);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pwr{color:var(--acc);font-size:16px;font-weight:700;line-height:1}
+.score small{font-size:9px;letter-spacing:1.4px;color:var(--mut);font-weight:700}
+.score span{font-size:13px;font-weight:800;letter-spacing:.8px}
+.stopw{display:flex;justify-content:center;margin-bottom:10px}
+.stopb{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#fca5a5;padding:6px 16px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.box{background:var(--glass);border:1px solid var(--brd);border-radius:16px;padding:12px 14px}
+.bt{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;font-weight:600}
+.bn{font-size:19px;font-weight:800;margin-top:5px}.bn small{font-size:12px;font-weight:600;color:var(--mut)}
+.fbar{width:100%;height:4px;background:rgba(255,255,255,.08);border-radius:4px;margin-top:5px;overflow:hidden}
+.fprog{height:100%;width:65%;background:linear-gradient(90deg,var(--acc),#fb923c)}
+.toast{position:fixed;top:54px;left:50%;transform:translateX(-50%);background:#181b22;border:1px solid var(--acc);color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.show{opacity:1}
 </style>
 </head>
 <body>
-
-  <div>
-    <div class="top-header">
-      <div>
-        <div class="brand-tag">PEUGEOT • I-COCKPIT</div>
-        <div class="car-name">2008 GT</div>
-        <div class="status-badge"><span class="pulse-dot"></span><span id="guardStatus">На охране • ДВС выкл</span></div>
-      </div>
-      <button class="sync-btn" onclick="runShortcut('StarLine_Status', 'Синхронизация со StarLine...')">
-        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-      </button>
+<div>
+  <div class="top">
+    <div>
+      <div class="tag">PEUGEOT • I-COCKPIT</div>
+      <div class="name">2008 GT</div>
+      <div class="badge"><span class="dot"></span><span id="guardStatus">На охране • ДВС выкл</span></div>
     </div>
-
-    <div class="hero-stage">
-      <div class="podium-ring"></div>
-      <img src="IMG_4175.png" alt="Peugeot 2008">
-    </div>
-
-    <div class="telemetry-strip">
-      <div class="t-item">
-        <span class="t-lbl">АКБ</span>
-        <span class="t-val accent" id="valVolt">12.6 В</span>
-      </div>
-      <div class="t-item">
-        <span class="t-lbl">Сигнал GSM</span>
-        <span class="t-val" id="valGsm">78%</span>
-      </div>
-      <div class="t-item">
-        <span class="t-lbl">Баланс SIM</span>
-        <span class="t-val" id="valSim">340 ₽</span>
-      </div>
-    </div>
-
-    <div class="cockpit-hub">
-      <button class="lock-btn" onclick="runShortcut('StarLine_Arm', 'Постановка на охрану...')">
-        <div class="lock-circle">
-          <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        </div>
-        <span>Закрыть</span>
-      </button>
-
-      <div class="start-ring">
-        <button class="start-core" onclick="runShortcut('StarLine_Start', 'Запуск двигателя...')">
-          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
-          <small>ENGINE</small>
-          <span>START</span>
-        </button>
-      </div>
-
-      <button class="lock-btn" onclick="runShortcut('StarLine_Disarm', 'Снятие с охраны...')">
-        <div class="lock-circle">
+    <button class="sync" onclick="runS('StarLine_Status','Синхронизация...')">↻</button>
+  </div>
+  <div class="hero"><div class="ring"></div><img src="IMG_4175.png" alt="Peugeot 2008"></div>
+  <div class="strip">
+    <div class="ti"><span class="tl">АКБ</span><span class="tv acc" id="valVolt">12.6 В</span></div>
+    <div class="ti"><span class="tl">Сигнал GSM</span><span class="tv" id="valGsm">78%</span></div>
+    <div class="ti"><span class="tl">Баланс SIM</span><span class="tv" id="valSim">340 ₽</span></div>
+  </div>
+  <div class="hub">
+    <button class="lbtn" onclick="runS('StarLine_Arm','Закрытие...')"><div class="lc">🔒</div><span>Закрыть</span></button>
+    <div class="sring"><button class="score" onclick="runS('StarLine_Start','Запуск ДВС...')"><div class="pwr">⏻</div><small>ENGINE</small><span>START</span></button></div>
+    <button class="lbtn" onclick="runS('StarLine_Disarm','Открытие...')"><div class="lc">🔓</div><span>Открыть</span></button>
+  </div>
+  <div class="stopw"><button class="stopb" onclick="runS('StarLine_Stop','Остановка ДВС...')">■ Заглушить ДВС</button></div>
+</div>
+<div class="grid">
+  <div class="box"><div class="bt"><span>Двигатель</span><span>🌡</span></div><div class="bn" id="valEngine">+18 <small>°C</small></div></div>
+  <div class="box"><div class="bt"><span>Салон</span><span>❄</span></div><div class="bn" id="valCabin">+21 <small>°C</small></div></div>
+  <div class="box"><div class="bt"><span>Пробег</span><span>🛣</span></div><div class="bn" id="valOdo">48 320 <small>км</small></div></div>
+  <div class="box"><div class="bt"><span>Топливо</span><span>⛽</span></div><div class="bn" id="valFuel">65 <small>%</small></div><div class="fbar"><div class="fprog" id="fuelBar"></div></div></div>
+</div>
+<div class="toast" id="toast">Команда отправлена</div>
+<script>
+function runS(n,m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);location.href='shortcuts://run-shortcut?name='+encodeURIComponent(n)}
+const p=new URLSearchParams(location.search);
+if(p.get('engine'))document.getElementById('valEngine').innerHTML=p.get('engine')+' <small>°C</small>';
+if(p.get('cabin'))document.getElementById('valCabin').innerHTML=p.get('cabin')+' <small>°C</small>';
+if(p.get('odo'))document.getElementById('valOdo').innerHTML=p.get('odo')+' <small>км</small>';
+if(p.get('fuel')){document.getElementById('valFuel').innerHTML=p.get('fuel')+' <small>%</small>';document.getElementById('fuelBar').style.width=p.get('fuel')+'%'}
+if(p.get('volt'))document.getElementById('valVolt').textContent=p.get('volt')+' В';
+if(p.get('gsm'))document.getElementById('valGsm').textContent=p.get('gsm');
+if(p.get('sim'))document.getElementById('valSim').textContent=p.get('sim')+' ₽';
+if(p.get('status'))document.getElementById('guardStatus').textContent=p.get('status');
+</script>
+</body>
+</html>
