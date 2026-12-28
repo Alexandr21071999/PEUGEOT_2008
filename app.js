@@ -8,7 +8,9 @@ if(g('fuel')){document.getElementById('valFuel').innerHTML=g('fuel')+' <small>%<
 if(g('volt'))document.getElementById('valVolt').textContent=g('volt')+' В';
 if(g('gsm'))document.getElementById('valGsm').textContent=g('gsm');
 if(g('sim'))document.getElementById('valSim').textContent=g('sim')+' ₽';
-if(g('status'))document.getElementById('guardStatus').textContent=g('status');
+var s1=g('arm')=='0'?'Снято с охраны':'На охране';
+var s2=g('run')=='1'?'ДВС запущен':(g('ign')=='1'?'Зажигание вкл':'ДВС выкл');
+document.getElementById('guardStatus').textContent=g('status')?g('status'):(s1+' • '+s2);
 if(g('run')=='1'||g('ign')=='1'){document.getElementById('podiumRing').classList.add('running');document.getElementById('sRing').classList.add('running');document.getElementById('sTxt').textContent='ON'}
 if(g('door')=='1'){document.getElementById('zD').classList.add('on');document.getElementById('badgeBox').classList.add('warn')}
 if(g('hood')=='1'){document.getElementById('zH').classList.add('on');document.getElementById('badgeBox').classList.add('warn')}
