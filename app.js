@@ -1,28 +1,79 @@
 var API_URL = "https://" + "functions.yandexcloud.net/d4eu55uoe9jh2mktrvt3";
+var CACHE_KEY = "peugeot2008_state_v1";
+var map = null, marker = null, circle = null;
+var lastCoords = { lat: 55.8854, lon: 37.6531, acc: 350 };
 
 function showToast(m) {
   var t = document.getElementById('toast');
   t.textContent = m;
   t.classList.add('show');
-  setTimeout(function() { t.classList.remove('show'); }, 3000);
+  setTimeout(function() { t.classList.remove('show'); }, 2500);
+}
+
+function toggleMap() {
+  var drawer = document.getElementById('mapDrawer');
+  drawer.classList.toggle('open');
+  if (drawer.classList.contains('open')) {
+    setTimeout(initOrUpdateMap, 250);
+  }
+}
+
+function initOrUpdateMap() {
+  if (!window.L) return;
+  var pos = [lastCoords.lat, lastCoords.lon];
+  if (!map) {
+    map = L.map('carMap', { zoomControl: false, attributionControl: false }).setView(pos, 15);
+    L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
+
+    var carIcon = L.divIcon({
+      className: 'custom-pin',
+      html: '<div style="width:16px;height:16px;background:#ff6a00;border:2px solid #fff;border-radius:50%;box-shadow:0 0 16px #ff6a00;"></div>',
+      iconSize:,
+      iconAnchor: [8, 8]
+    });
+
+    marker = L.marker(pos, { icon: carIcon }).addTo(map);
+    circle = L.circle(pos, {
+      color: '#ff6a00',
+      fillColor: '#ff6a00',
+      fillOpacity: 0.14,
+      weight: 1,
+      radius: lastCoords.acc
+    }).addTo(map);
+  } else {
+    map.invalidateSize();
+    map.setView(pos, 15);
+    marker.setLatLng(pos);
+    circle.setLatLng(pos);
+    circle.setRadius(lastCoords.acc);
+  }
+  document.getElementById('mapCoordsTxt').textContent =
+    lastCoords.lat.toFixed(4) + ', ' + lastCoords.lon.toFixed(4) + ' (±' + lastCoords.acc + ' м)';
+}
+
+function openNavigator() {
+  var url = 'https://yandex.ru' + lastCoords.lon + ',' + lastCoords.lat + '&z=16&l=map';
+  window.open(url, '_blank');
 }
 
 function runS(n, m) {
-  var map = {
+  var mapAct = {
     'StarLine_Status': 'status',
     'StarLine_Start': 'start',
     'StarLine_Stop': 'stop',
     'StarLine_Arm': 'arm',
     'StarLine_Disarm': 'disarm'
   };
-  var act = map[n] || 'status';
-  showToast(m);
+  var act = mapAct[n] || 'status';
+  if (m) showToast(m);
+
   fetch(API_URL + '?action=' + act)
     .then(function(r) { return r.json(); })
     .then(function(d) {
       if (!d.error) {
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
         updateUI(d);
-        showToast('Готово');
+        if (m) showToast('Готово');
       } else {
         showToast('Ошибка: ' + d.error);
       }
@@ -34,19 +85,28 @@ function updateUI(d) {
   function isTrue(v) { return v == 1 || v === true || v == 'true'; }
   function isFalse(v) { return v == 0 || v === false || v == 'false'; }
 
-  if (d.engine !== undefined) document.getElementById('valEngine').innerHTML = d.engine + ' <small>°C</small>';
-  if (d.cabin !== undefined) document.getElementById('valCabin').innerHTML = d.cabin + ' <small>°C</small>';
-  if (d.odo !== undefined) document.getElementById('valOdo').textContent = d.odo;
-  if (d.fuel !== undefined) {
+  if (d.engine !== undefined && d.engine !== null) document.getElementById('valEngine').innerHTML = d.engine + ' <small>°C</small>';
+  if (d.cabin !== undefined && d.cabin !== null) document.getElementById('valCabin').innerHTML = d.cabin + ' <small>°C</small>';
+  if (d.odo !== undefined && d.odo !== null) document.getElementById('valOdo').textContent = d.odo;
+  if (d.fuel !== undefined && d.fuel !== null) {
     document.getElementById('valFuel').innerHTML = d.fuel + ' <small>%</small>';
     document.getElementById('fuelBar').style.width = d.fuel + '%';
   }
-  if (d.volt !== undefined) {
+  if (d.volt !== undefined && d.volt !== null) {
     var vNum = parseFloat(String(d.volt).replace(',', '.'));
     document.getElementById('valVolt').textContent = (!isNaN(vNum) ? vNum.toFixed(1) : d.volt) + ' В';
   }
-  if (d.gsm !== undefined) document.getElementById('valGsm').textContent = d.gsm + '%';
-  if (d.sim !== undefined) document.getElementById('valSim').textContent = d.sim + ' ₽';
+  if (d.gsm !== undefined && d.gsm !== null) document.getElementById('valGsm').textContent = d.gsm + '%';
+  if (d.sim !== undefined && d.sim !== null) document.getElementById('valSim').textContent = d.sim + ' ₽';
+
+  if (d.lat && d.lon) {
+    lastCoords.lat = parseFloat(d.lat);
+    lastCoords.lon = parseFloat(d.lon);
+    if (d.acc) lastCoords.acc = parseInt(d.acc, 10);
+    if (document.getElementById('mapDrawer') && document.getElementById('mapDrawer').classList.contains('open')) {
+      initOrUpdateMap();
+    }
+  }
 
   var isRunning = isTrue(d.run) || isTrue(d.ign);
   var tSec = parseInt(d.timer, 10);
@@ -83,4 +143,10 @@ function updateUI(d) {
   }
 }
 
-window.addEventListener('load', function() { runS('StarLine_Status', 'Обновление...'); });
+window.addEventListener('load', function() {
+  try {
+    var saved = localStorage.getItem(CACHE_KEY);
+    if (saved) updateUI(JSON.parse(saved));
+  } catch (e) {}
+  runS('StarLine_Status', 'Обновление...');
+});
