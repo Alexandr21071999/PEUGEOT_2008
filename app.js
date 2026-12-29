@@ -1,9 +1,8 @@
 var API_URL = "https://" + "functions.yandexcloud.net/d4eu55uoe9jh2mktrvt3";
-var CACHE_KEY = "peugeot2008_state_v5";
+var CACHE_KEY = "peugeot2008_state_v6";
 var lastLat = 55.8854;
 var lastLon = 37.6531;
 var lastAcc = 350;
-var map = null, marker = null, circle = null, leafletLoading = false;
 
 function showToast(m) {
   var t = document.getElementById('toast');
@@ -13,67 +12,38 @@ function showToast(m) {
   setTimeout(function() { t.classList.remove('show'); }, 2500);
 }
 
-function loadLeaflet(cb) {
-  if (window.L) { cb(); return; }
-  if (leafletLoading) return;
-  leafletLoading = true;
-
-  var css = document.createElement('link');
-  css.rel = 'stylesheet';
-  css.href = 'https://' + 'https://unpkg.com';
-  document.head.appendChild(css);
-
-  var js = document.createElement('script');
-  js.src = 'https://' + 'https://unpkg.com';
-  js.onload = function() { leafletLoading = false; cb(); };
-  document.body.appendChild(js);
-}
-
 function toggleMap() {
   var drawer = document.getElementById('mapDrawer');
   if (!drawer) return;
   drawer.classList.toggle('open');
   if (drawer.classList.contains('open')) {
-    loadLeaflet(function() {
-      setTimeout(renderMap, 250);
-    });
+    drawRadarMap();
   }
 }
 
-function renderMap() {
-  if (!window.L) return;
-  var pos = [lastLat, lastLon];
-  var tiles = 'https://' + '{s}about:sanitized{z}/{x}/{y}{r}.png';
-
-  if (!map) {
-    map = L.map('carMap', { zoomControl: false, attributionControl: false }).setView(pos, 15);
-    L.tileLayer(tiles, { maxZoom: 19 }).addTo(map);
-
-    var pin = L.divIcon({
-      className: 'car-pin',
-      html: '<div style="width:16px;height:16px;background:#ff6a00;border:2.5px solid #fff;border-radius:50%;box-shadow:0 0 18px #ff6a00;"></div>',
-      iconSize:,
-      iconAnchor: [8, 8]
-    });
-
-    marker = L.marker(pos, { icon: pin }).addTo(map);
-    circle = L.circle(pos, {
-      color: '#ff6a00',
-      fillColor: '#ff6a00',
-      fillOpacity: 0.14,
-      weight: 1,
-      radius: lastAcc
-    }).addTo(map);
-  } else {
-    map.invalidateSize();
-    map.setView(pos, 15);
-    marker.setLatLng(pos);
-    circle.setLatLng(pos);
-    circle.setRadius(lastAcc);
-  }
+function drawRadarMap() {
+  var box = document.getElementById('carMap');
+  if (!box) return;
 
   var info = document.getElementById('mapCoordsTxt');
-  if (info) info.textContent = lastLat.toFixed(4) + ', ' + lastLon.toFixed(4) + ' (±' + lastAcc + ' м GSM)';
+  if (info) {
+    info.textContent = lastLat.toFixed(4) + ', ' + lastLon.toFixed(4) + ' • Зона GSM ±' + lastAcc + ' м';
+  }
+
+  box.innerHTML =
+    '<div style="position:relative;width:100%;height:100%;background:radial-gradient(circle at 50% 50%, #1a110a 0%, #07080b 75%);display:flex;align-items:center;justify-content:center;overflow:hidden;">' +
+      '<div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,106,0,0.07) 1px, transparent 1px),linear-gradient(90deg, rgba(255,106,0,0.07) 1px, transparent 1px);background-size:36px 36px;"></div>' +
+      '<div style="position:absolute;width:280px;height:280px;border-radius:50%;border:1px dashed rgba(255,106,0,0.25);"></div>' +
+      '<div style="position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(255,106,0,0.12);border:1.5px solid rgba(255,106,0,0.55);box-shadow:0 0 35px rgba(255,106,0,0.25);"></div>' +
+      '<div style="position:absolute;width:90px;height:90px;border-radius:50%;border:1px solid rgba(255,158,68,0.3);"></div>' +
+      '<div style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;">' +
+        '<div style="width:18px;height:18px;border-radius:50%;background:#ff6a00;border:3px solid #fff;box-shadow:0 0 22px #ff6a00, 0 0 40px #ff6a00;"></div>' +
+        '<div style="margin-top:10px;padding:5px 12px;border-radius:12px;background:rgba(10,12,16,0.88);border:1px solid rgba(255,106,0,0.45);font-size:11px;font-weight:600;color:#fff;white-space:nowrap;">PEUGEOT 2008 • ~' + lastAcc + ' м</div>' +
+      '</div>' +
+      '<div style="position:absolute;bottom:16px;left:16px;right:16px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:11px;color:#94a3b8;line-height:1.4;">' +
+        'Сигнализация работает по каналу <b>GSM (LBS)</b>. Оранжевый круг показывает зону базовой станции сотовой связи.' +
+      '</div>' +
+    '</div>';
 }
 
 function runS(n, m) {
@@ -124,7 +94,7 @@ function updateUI(d) {
     lastLon = parseFloat(d.lat);
     if (d.acc) lastAcc = parseInt(d.acc, 10);
     var drawer = document.getElementById('mapDrawer');
-    if (drawer && drawer.classList.contains('open')) renderMap();
+    if (drawer && drawer.classList.contains('open')) drawRadarMap();
   }
 
   var isRunning = isTrue(d.run) || isTrue(d.ign);
