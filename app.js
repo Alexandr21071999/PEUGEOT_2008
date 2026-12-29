@@ -23,8 +23,11 @@ if(g('gsm'))document.getElementById('valGsm').textContent=g('gsm');
 if(g('sim'))document.getElementById('valSim').textContent=g('sim')+' ₽';
 
 var isRunning=isTrue(g('run'))||isTrue(g('ign'));
+var tSec=parseInt(g('timer'),10);
+var tStr=(!isNaN(tSec)&&tSec>0)?' ('+Math.ceil(tSec/60)+' мин)':'';
+
 var s1=isFalse(g('arm'))?'Снято с охраны':'На охране';
-var s2=isRunning?'ДВС запущен':'ДВС выкл';
+var s2=isRunning?('ДВС запущен'+tStr):'ДВС выкл';
 document.getElementById('guardStatus').textContent=g('status')?g('status'):(s1+' • '+s2);
 
 if(isRunning){
