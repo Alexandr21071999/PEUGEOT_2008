@@ -1,88 +1,86 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Peugeot 2008">
-<link rel="apple-touch-icon" href="IMG_4176.png">
-<title>Peugeot 2008</title>
-<style>
-:root{--bg:#050608;--glass:rgba(20,23,30,.88);--brd:rgba(255,255,255,.09);--acc:#ff6b00;--txt:#f8fafc;--mut:#7c8594;--grn:#10b981}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
-body{background:radial-gradient(circle at 50% 25%,#1d120a 0%,var(--bg) 58%);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 16px);min-height:100vh;display:flex;flex-direction:column;justify-content:space-between}
-.top{display:flex;justify-content:space-between;align-items:center}
-.tag{font-size:11px;letter-spacing:2px;color:var(--acc);font-weight:700}
-.name{font-size:24px;font-weight:800}
-.badge{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:4px 10px;border-radius:20px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.28);font-size:11px;font-weight:600;color:var(--grn)}
-.badge.warn{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.4);color:#fca5a5}
-.dot{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
-.sync{width:40px;height:40px;border-radius:13px;background:var(--glass);border:1px solid var(--brd);color:var(--txt);font-size:18px;display:flex;align-items:center;justify-content:center}
-.hero{position:relative;display:flex;justify-content:center;align-items:center;margin:2px 0}
-.car-wrap{position:relative;width:92%;max-width:340px;display:flex;justify-content:center}
-.car-wrap img{width:100%;max-height:165px;object-fit:contain;position:relative;z-index:2;filter:drop-shadow(0 14px 20px rgba(0,0,0,.85))}
-.ring{position:absolute;bottom:6px;width:270px;height:48px;border-radius:50%;border:1px solid rgba(255,107,0,.38);box-shadow:0 0 32px rgba(255,107,0,.28),inset 0 0 18px rgba(255,107,0,.18);transform:rotateX(62deg);z-index:1;transition:.3s}
-.ring.running{border-color:rgba(16,185,129,.6);box-shadow:0 0 38px rgba(16,185,129,.4),inset 0 0 20px rgba(16,185,129,.25)}
-.za{position:absolute;z-index:4;background:rgba(239,68,68,.92);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;box-shadow:0 0 14px rgba(239,68,68,.8);display:none;align-items:center;gap:4px}.za.on{display:flex}
-.zh{top:33%;left:22%}.zd{top:45%;left:55%}.zt{top:25%;right:4%}
-.strip{display:flex;justify-content:space-between;background:var(--glass);border:1px solid var(--brd);border-radius:15px;padding:9px 16px}
-.ti{display:flex;flex-direction:column;align-items:center;gap:2px}
-.tl{font-size:10px;color:var(--mut);text-transform:uppercase}
-.tv{font-size:13px;font-weight:700}.tv.acc{color:var(--acc)}
-.hub{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 6px}
-.lbtn{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;color:var(--mut);font-size:11px;font-weight:600}
-.lc{width:54px;height:54px;border-radius:17px;background:var(--glass);border:1px solid var(--brd);color:var(--txt);font-size:19px;display:flex;align-items:center;justify-content:center}
-.lc.active{border-color:var(--acc);box-shadow:0 0 14px rgba(255,107,0,.25)}
-.sring{width:106px;height:106px;border-radius:50%;padding:5px;background:conic-gradient(from 180deg,#ff6b00,#ff9e44,#9a3412,#ff6b00);box-shadow:0 0 28px rgba(255,107,0,.35);display:flex;align-items:center;justify-content:center}
-.sring.running{background:conic-gradient(from 180deg,#10b981,#34d399,#065f46,#10b981);box-shadow:0 0 32px rgba(16,185,129,.45)}
-.score{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#262b36,#0c0e12);border:1px solid rgba(255,255,255,.12);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.pwr{color:var(--acc);font-size:16px;font-weight:700;line-height:1}.sring.running .pwr{color:var(--grn)}
-.score small{font-size:9px;letter-spacing:1.4px;color:var(--mut);font-weight:700}.score span{font-size:13px;font-weight:800;letter-spacing:.8px}
-.stopw{display:flex;justify-content:center;margin-bottom:10px}
-.stopb{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#fca5a5;padding:6px 16px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.box{background:var(--glass);border:1px solid var(--brd);border-radius:16px;padding:12px 14px}
-.bt{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;font-weight:600}
-.bn{font-size:19px;font-weight:800;margin-top:5px}.bn small{font-size:12px;font-weight:600;color:var(--mut)}
-.fbar{width:100%;height:4px;background:rgba(255,255,255,.08);border-radius:4px;margin-top:5px;overflow:hidden}
-.fprog{height:100%;width:65%;background:linear-gradient(90deg,var(--acc),#fb923c)}
-.toast{position:fixed;top:54px;left:50%;transform:translateX(-50%);background:#181b22;border:1px solid var(--acc);color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
-.toast.show{opacity:1}
-</style>
-</head>
-<body>
-<div>
-  <div class="top">
-    <div><div class="tag">PEUGEOT • I-COCKPIT</div><div class="name">2008 GT</div><div class="badge" id="badgeBox"><span class="dot"></span><span id="guardStatus">На охране • ДВС выкл</span></div></div>
-    <button class="sync" onclick="runS('StarLine_Status','Синхронизация...')">↻</button>
-  </div>
-  <div class="hero">
-    <div class="ring" id="podiumRing"></div>
-    <div class="car-wrap">
-      <img src="IMG_4175.png" alt="Peugeot 2008">
-      <div class="za zh" id="zH">⚠️ Капот</div><div class="za zd" id="zD">⚠️ Дверь</div><div class="za zt" id="zT">⚠️ Багажник</div>
-    </div>
-  </div>
-  <div class="strip">
-    <div class="ti"><span class="tl">АКБ</span><span class="tv acc" id="valVolt">12.6 В</span></div>
-    <div class="ti"><span class="tl">Сигнал GSM</span><span class="tv" id="valGsm">78%</span></div>
-    <div class="ti"><span class="tl">Баланс SIM</span><span class="tv" id="valSim">340 ₽</span></div>
-  </div>
-  <div class="hub">
-    <button class="lbtn" onclick="runS('StarLine_Arm','Закрытие...')"><div class="lc active" id="bArm">🔒</div><span>Закрыть</span></button>
-    <div class="sring" id="sRing"><button class="score" onclick="runS('StarLine_Start','Запуск ДВС...')"><div class="pwr">⏻</div><small>ENGINE</small><span id="sTxt">START</span></button></div>
-    <button class="lbtn" onclick="runS('StarLine_Disarm','Открытие...')"><div class="lc" id="bDis">🔓</div><span>Открыть</span></button>
-  </div>
-  <div class="stopw"><button class="stopb" onclick="runS('StarLine_Stop','Остановка ДВС...')">■ Заглушить ДВС</button></div>
-</div>
-<div class="grid">
-  <div class="box"><div class="bt"><span>Двигатель</span><span>🌡</span></div><div class="bn" id="valEngine">+18 <small>°C</small></div></div>
-  <div class="box"><div class="bt"><span>Салон</span><span>❄</span></div><div class="bn" id="valCabin">+21 <small>°C</small></div></div>
-  <div class="box"><div class="bt"><span>Пробег</span><span>🛣</span></div><div class="bn" id="valOdo">48 320 <small>км</small></div></div>
-  <div class="box"><div class="bt"><span>Топливо</span><span>⛽</span></div><div class="bn" id="valFuel">65 <small>%</small></div><div class="fbar"><div class="fprog" id="fuelBar"></div></div></div>
-</div>
-<div class="toast" id="toast">Команда отправлена</div>
-  <script src="app.js?v=7"></script>
-</body>
-</html>
+var API_URL = "https://yandexcloud.net";
+
+function showToast(m){
+  var t=document.getElementById('toast');
+  t.textContent=m;
+  t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show')},3000);
+}
+
+function runS(n,m){
+  var map={
+    'StarLine_Status':'status',
+    'StarLine_Start':'start',
+    'StarLine_Stop':'stop',
+    'StarLine_Arm':'arm',
+    'StarLine_Disarm':'disarm'
+  };
+  var act=map[n]||'status';
+  showToast(m);
+  fetch(API_URL+'?action='+act)
+    .then(function(r){return r.json()})
+    .then(function(d){
+      if(!d.error){
+        updateUI(d);
+        showToast('Готово');
+      }else{
+        showToast('Ошибка: '+d.error);
+      }
+    })
+    .catch(function(){showToast('Ошибка сети')});
+}
+
+function updateUI(d){
+  function isTrue(v){return v==1||v===true||v=='true'}
+  function isFalse(v){return v==0||v===false||v=='false'}
+
+  if(d.engine!==undefined)document.getElementById('valEngine').innerHTML=d.engine+' <small>°C</small>';
+  if(d.cabin!==undefined)document.getElementById('valCabin').innerHTML=d.cabin+' <small>°C</small>';
+  if(d.odo!==undefined)document.getElementById('valOdo').innerHTML=d.odo+' <small>км</small>';
+  if(d.fuel!==undefined){
+    document.getElementById('valFuel').innerHTML=d.fuel+' <small>%</small>';
+    document.getElementById('fuelBar').style.width=d.fuel+'%';
+  }
+  if(d.volt!==undefined){
+    var vNum=parseFloat(String(d.volt).replace(',','.'));
+    document.getElementById('valVolt').textContent=(!isNaN(vNum)?vNum.toFixed(1):d.volt)+' В';
+  }
+  if(d.gsm!==undefined)document.getElementById('valGsm').textContent=d.gsm+'%';
+  if(d.sim!==undefined)document.getElementById('valSim').textContent=d.sim+' ₽';
+
+  var isRunning=isTrue(d.run)||isTrue(d.ign);
+  var tSec=parseInt(d.timer,10);
+  var tStr=(!isNaN(tSec)&&tSec>0)?' ('+Math.ceil(tSec/60)+' мин)':'';
+
+  var s1=isFalse(d.arm)?'Снято с охраны':'На охране';
+  var s2=isRunning?('ДВС запущен'+tStr):'ДВС выкл';
+  document.getElementById('guardStatus').textContent=s1+' • '+s2;
+
+  var pRing=document.getElementById('podiumRing');
+  var sRing=document.getElementById('sRing');
+  var sTxt=document.getElementById('sTxt');
+  if(isRunning){
+    pRing.classList.add('running');
+    sRing.classList.add('running');
+    sTxt.textContent='ON';
+  }else{
+    pRing.classList.remove('running');
+    sRing.classList.remove('running');
+    sTxt.textContent='START';
+  }
+
+  document.getElementById('zD').classList.toggle('on',isTrue(d.door));
+  document.getElementById('zH').classList.toggle('on',isTrue(d.hood));
+  document.getElementById('zT').classList.toggle('on',isTrue(d.trunk));
+  document.getElementById('badgeBox').classList.toggle('warn',isTrue(d.door)||isTrue(d.hood)||isTrue(d.trunk));
+
+  if(isFalse(d.arm)){
+    document.getElementById('bArm').classList.remove('active');
+    document.getElementById('bDis').classList.add('active');
+  }else{
+    document.getElementById('bArm').classList.add('active');
+    document.getElementById('bDis').classList.remove('active');
+  }
+}
+
+window.addEventListener('load',function(){runS('StarLine_Status','Обновление...')});
