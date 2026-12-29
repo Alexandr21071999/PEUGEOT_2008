@@ -2,107 +2,87 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="PEUGEOT 2008">
-<title>PEUGEOT 2008 GT</title>
+<meta name="apple-mobile-web-app-title" content="Peugeot 2008">
+<link rel="apple-touch-icon" href="IMG_4176.png">
+<title>Peugeot 2008</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
-  body{background:#0b0d12;color:#fff;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:env(safe-area-inset-top,20px) 18px env(safe-area-inset-bottom,20px);overflow-x:hidden}
-  .top{display:flex;justify-content:space-between;align-items:center;padding-top:10px}
-  .title h1{font-size:20px;font-weight:700;letter-spacing:.5px}
-  .title span{color:#00e5a0;font-size:12px;font-weight:600;letter-spacing:1.5px}
-  .refresh{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-  .refresh:active{transform:scale(.92);background:rgba(255,255,255,.15)}
-  .badge{margin:14px auto 0;padding:8px 16px;border-radius:20px;background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.25);color:#00e5a0;font-size:13px;font-weight:600;text-align:center;transition:.3s}
-  .badge.warn{background:rgba(255,77,77,.12);border-color:rgba(255,77,77,.35);color:#ff5c5c}
-  .car-wrap{position:relative;margin:18px auto;width:100%;max-width:340px;height:190px;display:flex;align-items:center;justify-content:center}
-  .podium{position:absolute;bottom:14px;width:270px;height:54px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,170,255,.28) 0%,transparent 72%);border:1px solid rgba(0,170,255,.25);transition:.4s}
-  .podium.running{background:radial-gradient(ellipse at center,rgba(0,229,160,.35) 0%,transparent 72%);border-color:rgba(0,229,160,.45)}
-  .car-svg{width:290px;z-index:2;filter:drop-shadow(0 12px 18px rgba(0,0,0,.8))}
-  .zones{display:flex;justify-content:center;gap:10px;margin-bottom:14px}
-  .zone{font-size:11px;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.05);color:#6c7589;border:1px solid transparent}
-  .zone.on{color:#ff5c5c;background:rgba(255,77,77,.12);border-color:rgba(255,77,77,.3)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-  .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:12px 14px}
-  .card .lbl{font-size:11px;color:#7e879c;margin-bottom:4px}
-  .card .val{font-size:20px;font-weight:700}
-  .card .val small{font-size:12px;font-weight:500;color:#9aa3b8}
-  .bar-bg{width:100%;height:5px;background:rgba(255,255,255,.08);border-radius:4px;margin-top:6px;overflow:hidden}
-  .bar-fill{height:100%;width:65%;background:linear-gradient(90deg,#00aaff,#00e5a0);border-radius:4px;transition:.4s}
-  .sub-row{display:flex;justify-content:space-between;background:rgba(255,255,255,.03);border-radius:12px;padding:9px 14px;font-size:12px;color:#9aa3b8;margin-bottom:16px}
-  .sub-row b{color:#fff}
-  .controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:6px}
-  .btn{flex:1;height:52px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
-  .btn.active{background:rgba(0,229,160,.14);border-color:rgba(0,229,160,.4);color:#00e5a0}
-  .btn:active{transform:scale(.95)}
-  .start-ring{width:84px;height:84px;border-radius:50%;background:linear-gradient(145deg,#161b26,#0d1017);border:2px solid rgba(0,170,255,.45);box-shadow:0 0 22px rgba(0,170,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.3s;flex-shrink:0}
-  .start-ring.running{border-color:#00e5a0;box-shadow:0 0 26px rgba(0,229,160,.35)}
-  .start-ring span{font-size:13px;font-weight:800;letter-spacing:1px}
-  .start-ring small{font-size:9px;color:#7e879c;margin-top:2px}
-  .start-ring:active{transform:scale(.93)}
-  .stop-btn{width:100%;margin-top:10px;height:40px;border-radius:12px;background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.25);color:#ff6b6b;font-size:12px;font-weight:600;cursor:pointer}
-  .toast{position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-80px);background:#1b2230;border:1px solid rgba(255,255,255,.15);padding:10px 18px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;transition:.3s;z-index:99}
-  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+:root{--bg:#050608;--glass:rgba(20,23,30,.88);--brd:rgba(255,255,255,.09);--acc:#ff6b00;--txt:#f8fafc;--mut:#7c8594;--grn:#10b981}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+body{background:radial-gradient(circle at 50% 25%,#1d120a 0%,var(--bg) 58%);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 16px);min-height:100vh;display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:11px;letter-spacing:2px;color:var(--acc);font-weight:700}
+.name{font-size:24px;font-weight:800}
+.badge{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:4px 10px;border-radius:20px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.28);font-size:11px;font-weight:600;color:var(--grn)}
+.badge.warn{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.4);color:#fca5a5}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.sync{width:40px;height:40px;border-radius:13px;background:var(--glass);border:1px solid var(--brd);color:var(--txt);font-size:18px;display:flex;align-items:center;justify-content:center}
+.hero{position:relative;display:flex;justify-content:center;align-items:center;margin:2px 0}
+.car-wrap{position:relative;width:92%;max-width:340px;display:flex;justify-content:center}
+.car-wrap img{width:100%;max-height:165px;object-fit:contain;position:relative;z-index:2;filter:drop-shadow(0 14px 20px rgba(0,0,0,.85))}
+.ring{position:absolute;bottom:6px;width:270px;height:48px;border-radius:50%;border:1px solid rgba(255,107,0,.38);box-shadow:0 0 32px rgba(255,107,0,.28),inset 0 0 18px rgba(255,107,0,.18);transform:rotateX(62deg);z-index:1;transition:.3s}
+.ring.running{border-color:rgba(16,185,129,.6);box-shadow:0 0 38px rgba(16,185,129,.4),inset 0 0 20px rgba(16,185,129,.25)}
+.za{position:absolute;z-index:4;background:rgba(239,68,68,.92);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;box-shadow:0 0 14px rgba(239,68,68,.8);display:none;align-items:center;gap:4px}.za.on{display:flex}
+.zh{top:33%;left:22%}.zd{top:45%;left:55%}.zt{top:25%;right:4%}
+.strip{display:flex;justify-content:space-between;background:var(--glass);border:1px solid var(--brd);border-radius:15px;padding:9px 16px}
+.ti{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tl{font-size:10px;color:var(--mut);text-transform:uppercase}
+.tv{font-size:13px;font-weight:700}.tv.acc{color:var(--acc)}
+.hub{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 6px}
+.lbtn{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;color:var(--mut);font-size:11px;font-weight:600}
+.lc{width:54px;height:54px;border-radius:17px;background:var(--glass);border:1px solid var(--brd);color:var(--txt);font-size:19px;display:flex;align-items:center;justify-content:center}
+.lc.active{border-color:var(--acc);box-shadow:0 0 14px rgba(255,107,0,.25)}
+.sring{width:106px;height:106px;border-radius:50%;padding:5px;background:conic-gradient(from 180deg,#ff6b00,#ff9e44,#9a3412,#ff6b00);box-shadow:0 0 28px rgba(255,107,0,.35);display:flex;align-items:center;justify-content:center}
+.sring.running{background:conic-gradient(from 180deg,#10b981,#34d399,#065f46,#10b981);box-shadow:0 0 32px rgba(16,185,129,.45)}
+.score{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#262b36,#0c0e12);border:1px solid rgba(255,255,255,.12);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pwr{color:var(--acc);font-size:16px;font-weight:700;line-height:1}.sring.running .pwr{color:var(--grn)}
+.score small{font-size:9px;letter-spacing:1.4px;color:var(--mut);font-weight:700}.score span{font-size:13px;font-weight:800;letter-spacing:.8px}
+.stopw{display:flex;justify-content:center;margin-bottom:10px}
+.stopb{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#fca5a5;padding:6px 16px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.box{background:var(--glass);border:1px solid var(--brd);border-radius:16px;padding:12px 14px}
+.bt{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;font-weight:600}
+.bn{font-size:19px;font-weight:800;margin-top:5px}.bn small{font-size:12px;font-weight:600;color:var(--mut)}
+.fbar{width:100%;height:4px;background:rgba(255,255,255,.08);border-radius:4px;margin-top:5px;overflow:hidden}
+.fprog{height:100%;width:65%;background:linear-gradient(90deg,var(--acc),#fb923c)}
+.toast{position:fixed;top:54px;left:50%;transform:translateX(-50%);background:#181b22;border:1px solid var(--acc);color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.show{opacity:1}
 </style>
 </head>
 <body>
-  <div id="toast" class="toast">Синхронизация...</div>
-  <div>
-    <div class="top">
-      <div class="title">
-        <h1>PEUGEOT 2008</h1>
-        <span>GT LINE • STARLINE</span>
-      </div>
-      <button class="refresh" onclick="runS('StarLine_Status','Обновление...')">↻</button>
-    </div>
-    <div id="badgeBox" class="badge"><span id="guardStatus">На охране • ДВС выкл</span></div>
+<div>
+  <div class="top">
+    <div><div class="tag">PEUGEOT • I-COCKPIT</div><div class="name">2008 GT</div><div class="badge" id="badgeBox"><span class="dot"></span><span id="guardStatus">На охране • ДВС выкл</span></div></div>
+    <button class="sync" onclick="runS('StarLine_Status','Синхронизация...')">↻</button>
+  </div>
+  <div class="hero">
+    <div class="ring" id="podiumRing"></div>
     <div class="car-wrap">
-      <div id="podiumRing" class="podium"></div>
-      <svg class="car-svg" viewBox="0 0 320 130" fill="none">
-        <path d="M28 84 L42 54 Q52 44 74 42 L134 26 Q165 22 198 30 L254 48 Q284 54 294 72 L298 86 Q298 94 286 94 L266 94 A24 24 0 0 0 218 94 L106 94 A24 24 0 0 0 58 94 L34 94 Q24 94 28 84 Z" fill="#1c222e" stroke="#46526b" stroke-width="2"/>
-        <path d="M84 44 L136 30 Q164 27 192 33 L236 48 L84 48 Z" fill="#0d1118"/>
-        <circle cx="82" cy="94" r="19" fill="#0b0d12" stroke="#6c7a96" stroke-width="3"/>
-        <circle cx="82" cy="94" r="9" fill="#2c3547"/>
-        <circle cx="242" cy="94" r="19" fill="#0b0d12" stroke="#6c7a96" stroke-width="3"/>
-        <circle cx="242" cy="94" r="9" fill="#2c3547"/>
-        <path d="M282 64 L294 68 L286 73 Z" fill="#00e5a0"/>
-        <path d="M30 68 L38 66 L36 74 Z" fill="#ff4d4d"/>
-      </svg>
-    </div>
-    <div class="zones">
-      <div id="zD" class="zone">Двери</div>
-      <div id="zH" class="zone">Капот</div>
-      <div id="zT" class="zone">Багажник</div>
-    </div>
-    <div class="grid">
-      <div class="card"><div class="lbl">Двигатель</div><div id="valEngine" class="val">-- <small>°C</small></div></div>
-      <div class="card"><div class="lbl">Салон</div><div id="valCabin" class="val">-- <small>°C</small></div></div>
-      <div class="card"><div class="lbl">Пробег</div><div id="valOdo" class="val">-- <small>км</small></div></div>
-      <div class="card">
-        <div class="lbl">Топливо</div>
-        <div id="valFuel" class="val">-- <small>%</small></div>
-        <div class="bar-bg"><div id="fuelBar" class="bar-fill"></div></div>
-      </div>
-    </div>
-    <div class="sub-row">
-      <span>АКБ: <b id="valVolt">-- В</b></span>
-      <span>GSM: <b id="valGsm">--%</b></span>
-      <span>SIM: <b id="valSim">-- ₽</b></span>
+      <img src="IMG_4175.png" alt="Peugeot 2008">
+      <div class="za zh" id="zH">⚠️ Капот</div><div class="za zd" id="zD">⚠️ Дверь</div><div class="za zt" id="zT">⚠️ Багажник</div>
     </div>
   </div>
-  <div>
-    <div class="controls">
-      <button id="bArm" class="btn active" onclick="runS('StarLine_Arm','Постановка на охрану...')">🔒 Закрыть</button>
-      <div id="sRing" class="start-ring" onclick="runS('StarLine_Start','Запуск двигателя...')">
-        <span id="sTxt">START</span>
-        <small>ENGINE</small>
-      </div>
-      <button id="bDis" class="btn" onclick="runS('StarLine_Disarm','Снятие с охраны...')">🔓 Открыть</button>
-    </div>
-    <button class="stop-btn" onclick="runS('StarLine_Stop','Остановка двигателя...')">Заглушить ДВС</button>
+  <div class="strip">
+    <div class="ti"><span class="tl">АКБ</span><span class="tv acc" id="valVolt">12.6 В</span></div>
+    <div class="ti"><span class="tl">Сигнал GSM</span><span class="tv" id="valGsm">78%</span></div>
+    <div class="ti"><span class="tl">Баланс SIM</span><span class="tv" id="valSim">340 ₽</span></div>
   </div>
-  <script src="app.js?v=7"></script>
+  <div class="hub">
+    <button class="lbtn" onclick="runS('StarLine_Arm','Закрытие...')"><div class="lc active" id="bArm">🔒</div><span>Закрыть</span></button>
+    <div class="sring" id="sRing"><button class="score" onclick="runS('StarLine_Start','Запуск ДВС...')"><div class="pwr">⏻</div><small>ENGINE</small><span id="sTxt">START</span></button></div>
+    <button class="lbtn" onclick="runS('StarLine_Disarm','Открытие...')"><div class="lc" id="bDis">🔓</div><span>Открыть</span></button>
+  </div>
+  <div class="stopw"><button class="stopb" onclick="runS('StarLine_Stop','Остановка ДВС...')">■ Заглушить ДВС</button></div>
+</div>
+<div class="grid">
+  <div class="box"><div class="bt"><span>Двигатель</span><span>🌡</span></div><div class="bn" id="valEngine">+18 <small>°C</small></div></div>
+  <div class="box"><div class="bt"><span>Салон</span><span>❄</span></div><div class="bn" id="valCabin">+21 <small>°C</small></div></div>
+  <div class="box"><div class="bt"><span>Пробег</span><span>🛣</span></div><div class="bn" id="valOdo">48 320 <small>км</small></div></div>
+  <div class="box"><div class="bt"><span>Топливо</span><span>⛽</span></div><div class="bn" id="valFuel">65 <small>%</small></div><div class="fbar"><div class="fprog" id="fuelBar"></div></div></div>
+</div>
+<div class="toast" id="toast">Команда отправлена</div>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
