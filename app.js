@@ -1,8 +1,9 @@
 var API_URL = "https://" + "functions.yandexcloud.net/d4eu55uoe9jh2mktrvt3";
-var CACHE_KEY = "peugeot2008_state_v6";
-var lastLat = 55.8854;
-var lastLon = 37.6531;
+var CACHE_KEY = "peugeot2008_state_v7";
+var lastLat = 52.0336;
+var lastLon = 113.5010;
 var lastAcc = 350;
+var map = null, marker = null, circle = null, leafletLoading = false;
 
 function showToast(m) {
   var t = document.getElementById('toast');
@@ -12,38 +13,93 @@ function showToast(m) {
   setTimeout(function() { t.classList.remove('show'); }, 2500);
 }
 
+function calcDistance(lat1, lon1, lat2, lon2) {
+  var R = 6371;
+  var dLat = (lat2 - lat1) * Math.PI / 180;
+  var dLon = (lon2 - lon1) * Math.PI / 180;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  var d = R * c;
+  return d < 1 ? Math.round(d * 1000) + ' м' : Math.round(d).toLocaleString('ru-RU') + ' км';
+}
+
+function updateDistanceLabel() {
+  var info = document.getElementById('mapCoordsTxt');
+  if (!info) return;
+  var baseTxt = 'Зона GSM ±' + lastAcc + ' м';
+  info.textContent = baseTxt;
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(function(pos) {
+      var dist = calcDistance(pos.coords.latitude, pos.coords.longitude, lastLat, lastLon);
+      info.textContent = 'До авто: ' + dist + ' • ' + baseTxt;
+    }, function() {}, { timeout: 5000 });
+  }
+}
+
+function loadLeaflet(cb) {
+  if (window.L) { cb(); return; }
+  if (leafletLoading) return;
+  leafletLoading = true;
+
+  var host = 'unpkg' + '.com/leaflet@1.9.4/dist/';
+  var css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = 'https://' + host + 'leaflet.css';
+  document.head.appendChild(css);
+
+  var js = document.createElement('script');
+  js.src = 'https://' + host + 'leaflet.js';
+  js.onload = function() { leafletLoading = false; cb(); };
+  document.body.appendChild(js);
+}
+
 function toggleMap() {
   var drawer = document.getElementById('mapDrawer');
   if (!drawer) return;
   drawer.classList.toggle('open');
   if (drawer.classList.contains('open')) {
-    drawRadarMap();
+    updateDistanceLabel();
+    loadLeaflet(function() {
+      setTimeout(renderMap, 250);
+    });
   }
 }
 
-function drawRadarMap() {
-  var box = document.getElementById('carMap');
-  if (!box) return;
+function renderMap() {
+  if (!window.L) return;
+  var pos = new L.LatLng(lastLat, lastLon);
+    var tileServer = '{s}.basemaps.cartocdn' + '.com/dark_all/{z}/{x}/{y}{r}.png';
 
-  var info = document.getElementById('mapCoordsTxt');
-  if (info) {
-    info.textContent = lastLat.toFixed(4) + ', ' + lastLon.toFixed(4) + ' • Зона GSM ±' + lastAcc + ' м';
+  if (!map) {
+    map = L.map('carMap', { zoomControl: false, attributionControl: false }).setView(pos, 15);
+    L.tileLayer('https://' + tileServer, { maxZoom: 19 }).addTo(map);
+
+    var pin = L.divIcon({
+      className: 'car-pin',
+      html: '<div style="width:16px;height:16px;background:#ff6a00;border:2.5px solid #fff;border-radius:50%;box-shadow:0 0 18px #ff6a00;"></div>',
+      iconSize: new L.Point(16, 16),
+      iconAnchor: new L.Point(8, 8)
+    });
+
+    marker = L.marker(pos, { icon: pin }).addTo(map);
+    circle = L.circle(pos, {
+      color: '#ff6a00',
+      fillColor: '#ff6a00',
+      fillOpacity: 0.14,
+      weight: 1,
+      radius: lastAcc
+    }).addTo(map);
+  } else {
+    map.invalidateSize();
+    map.setView(pos, 15);
+    marker.setLatLng(pos);
+    circle.setLatLng(pos);
+    circle.setRadius(lastAcc);
   }
-
-  box.innerHTML =
-    '<div style="position:relative;width:100%;height:100%;background:radial-gradient(circle at 50% 50%, #1a110a 0%, #07080b 75%);display:flex;align-items:center;justify-content:center;overflow:hidden;">' +
-      '<div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,106,0,0.07) 1px, transparent 1px),linear-gradient(90deg, rgba(255,106,0,0.07) 1px, transparent 1px);background-size:36px 36px;"></div>' +
-      '<div style="position:absolute;width:280px;height:280px;border-radius:50%;border:1px dashed rgba(255,106,0,0.25);"></div>' +
-      '<div style="position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(255,106,0,0.12);border:1.5px solid rgba(255,106,0,0.55);box-shadow:0 0 35px rgba(255,106,0,0.25);"></div>' +
-      '<div style="position:absolute;width:90px;height:90px;border-radius:50%;border:1px solid rgba(255,158,68,0.3);"></div>' +
-      '<div style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;">' +
-        '<div style="width:18px;height:18px;border-radius:50%;background:#ff6a00;border:3px solid #fff;box-shadow:0 0 22px #ff6a00, 0 0 40px #ff6a00;"></div>' +
-        '<div style="margin-top:10px;padding:5px 12px;border-radius:12px;background:rgba(10,12,16,0.88);border:1px solid rgba(255,106,0,0.45);font-size:11px;font-weight:600;color:#fff;white-space:nowrap;">PEUGEOT 2008 • ~' + lastAcc + ' м</div>' +
-      '</div>' +
-      '<div style="position:absolute;bottom:16px;left:16px;right:16px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:11px;color:#94a3b8;line-height:1.4;">' +
-        'Сигнализация работает по каналу <b>GSM (LBS)</b>. Оранжевый круг показывает зону базовой станции сотовой связи.' +
-      '</div>' +
-    '</div>';
+  updateDistanceLabel();
 }
 
 function runS(n, m) {
@@ -94,7 +150,7 @@ function updateUI(d) {
     lastLon = parseFloat(d.lat);
     if (d.acc) lastAcc = parseInt(d.acc, 10);
     var drawer = document.getElementById('mapDrawer');
-    if (drawer && drawer.classList.contains('open')) drawRadarMap();
+    if (drawer && drawer.classList.contains('open')) renderMap();
   }
 
   var isRunning = isTrue(d.run) || isTrue(d.ign);
