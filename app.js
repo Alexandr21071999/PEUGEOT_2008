@@ -71,7 +71,7 @@ function toggleMap() {
 function renderMap() {
   if (!window.L) return;
   var pos = new L.LatLng(lastLat, lastLon);
-    var tileServer = '{s}.basemaps.cartocdn' + '.com/dark_all/{z}/{x}/{y}{r}.png';
+    var tileServer = '{s}.tile.openstreetmap' + '.org/{z}/{x}/{y}.png';
 
   if (!map) {
     map = L.map('carMap', { zoomControl: false, attributionControl: false }).setView(pos, 15);
