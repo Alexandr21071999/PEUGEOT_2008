@@ -1,7 +1,7 @@
 var API_URL = "https://" + "functions.yandexcloud.net/d4eu55uoe9jh2mktrvt3";
-var CACHE_KEY = "peugeot2008_state_v2";
-var map = null, marker = null, circle = null;
-var lastCoords = { lat: 55.8854, lon: 37.6531, acc: 350 };
+var CACHE_KEY = "peugeot2008_state_v3";
+var lastLat = 55.8854;
+var lastLon = 37.6531;
 
 function showToast(m) {
   var t = document.getElementById('toast');
@@ -11,56 +11,9 @@ function showToast(m) {
   setTimeout(function() { t.classList.remove('show'); }, 2500);
 }
 
-function toggleMap() {
-  var drawer = document.getElementById('mapDrawer');
-  if (!drawer) return;
-  drawer.classList.toggle('open');
-  if (drawer.classList.contains('open')) {
-    setTimeout(initOrUpdateMap, 250);
-  }
-}
-
-function initOrUpdateMap() {
-  if (!window.L) {
-    document.getElementById('mapCoordsTxt').textContent = 'Карта загружается...';
-    return;
-  }
-  var pos = [lastCoords.lat, lastCoords.lon];
-  var tileUrl = 'https://' + '{s}about:sanitized{z}/{x}/{y}{r}.png';
-
-  if (!map) {
-    map = L.map('carMap', { zoomControl: false, attributionControl: false }).setView(pos, 15);
-    L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
-
-    var carIcon = L.divIcon({
-      className: 'custom-pin',
-      html: '<div style="width:16px;height:16px;background:#ff6a00;border:2px solid #fff;border-radius:50%;box-shadow:0 0 16px #ff6a00;"></div>',
-      iconSize:,
-      iconAnchor: [8, 8]
-    });
-
-    marker = L.marker(pos, { icon: carIcon }).addTo(map);
-    circle = L.circle(pos, {
-      color: '#ff6a00',
-      fillColor: '#ff6a00',
-      fillOpacity: 0.14,
-      weight: 1,
-      radius: lastCoords.acc
-    }).addTo(map);
-  } else {
-    map.invalidateSize();
-    map.setView(pos, 15);
-    marker.setLatLng(pos);
-    circle.setLatLng(pos);
-    circle.setRadius(lastCoords.acc);
-  }
-  document.getElementById('mapCoordsTxt').textContent =
-    lastCoords.lat.toFixed(4) + ', ' + lastCoords.lon.toFixed(4) + ' (±' + lastCoords.acc + ' м)';
-}
-
-function openNavigator() {
-  var navUrl = 'https://' + 'yandex.ru/maps/?pt=' + lastCoords.lon + ',' + lastCoords.lat + '&z=16&l=map';
-  window.open(navUrl, '_blank');
+function openMap() {
+  var url = "https://" + "yandex.ru/maps/?pt=" + lastLon + "," + lastLat + "&z=16&l=map";
+  window.open(url, "_blank");
 }
 
 function runS(n, m) {
@@ -107,12 +60,8 @@ function updateUI(d) {
   if (d.sim !== undefined && d.sim !== null) document.getElementById('valSim').textContent = d.sim + ' ₽';
 
   if (d.lat && d.lon) {
-    lastCoords.lat = parseFloat(d.lat);
-    lastCoords.lon = parseFloat(d.lon);
-    if (d.acc) lastCoords.acc = parseInt(d.acc, 10);
-    if (document.getElementById('mapDrawer') && document.getElementById('mapDrawer').classList.contains('open')) {
-      initOrUpdateMap();
-    }
+    lastLat = parseFloat(d.lat);
+    lastLon = parseFloat(d.lon);
   }
 
   var isRunning = isTrue(d.run) || isTrue(d.ign);
