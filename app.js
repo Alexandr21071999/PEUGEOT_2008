@@ -1,16 +1,21 @@
-var API_URL = "https://" + "functions.yandexcloud.net/d4eu55uoe9jh2mktrvt3";
-var CACHE_KEY = "peugeot2008_state_v8";
+var API_URL = ["https:/", "functions.yandexcloud.net", "d4eu55uoe9jh2mktrvt3"].join("/");
+var CACHE_KEY = "peugeot2008_state_v9";
 var lastLat = 52.0336;
 var lastLon = 113.5010;
 var lastAcc = 350;
-var map = null, marker = null, circle = null, leafletLoading = false;
+var map = null;
+var marker = null;
+var circle = null;
+var leafletLoading = false;
 
 function showToast(m) {
-  var t = document.getElementById('toast');
+  var t = document.getElementById("toast");
   if (!t) return;
   t.textContent = m;
-  t.classList.add('show');
-  setTimeout(function() { t.classList.remove('show'); }, 2500);
+  t.classList.add("show");
+  setTimeout(function() {
+    t.classList.remove("show");
+  }, 2500);
 }
 
 function calcDistance(lat1, lon1, lat2, lon2) {
@@ -22,45 +27,55 @@ function calcDistance(lat1, lon1, lat2, lon2) {
           Math.sin(dLon / 2) * Math.sin(dLon / 2);
   var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   var d = R * c;
-  return d < 1 ? Math.round(d * 1000) + ' м' : Math.round(d).toLocaleString('ru-RU') + ' км';
+  if (d < 1) {
+    return Math.round(d * 1000) + " м";
+  }
+  return Math.round(d).toLocaleString("ru-RU") + " км";
 }
 
 function updateDistanceLabel() {
-  var info = document.getElementById('mapCoordsTxt');
+  var info = document.getElementById("mapCoordsTxt");
   if (!info) return;
-  var baseTxt = 'Зона GSM ±' + lastAcc + ' м';
+  var baseTxt = "Зона GSM ±" + lastAcc + " м";
   info.textContent = baseTxt;
 
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(function(pos) {
       var dist = calcDistance(pos.coords.latitude, pos.coords.longitude, lastLat, lastLon);
-      info.textContent = 'До авто: ' + dist + ' • ' + baseTxt;
+      info.textContent = "До авто: " + dist + " • " + baseTxt;
     }, function() {}, { timeout: 5000 });
   }
 }
 
 function loadLeaflet(cb) {
-  if (window.L) { cb(); return; }
+  if (window.L) {
+    cb();
+    return;
+  }
   if (leafletLoading) return;
   leafletLoading = true;
 
-  var host = 'unpkg' + '.com/leaflet@1.9.4/dist/';
-  var css = document.createElement('link');
-  css.rel = 'stylesheet';
-  css.href = 'https://' + host + 'leaflet.css';
+  var base = ["https:/", "unpkg.com", "leaflet@1.9.4", "dist"].join("/");
+
+  var css = document.createElement("link");
+  css.rel = "stylesheet";
+  css.href = base + "/leaflet.css";
   document.head.appendChild(css);
 
-  var js = document.createElement('script');
-  js.src = 'https://' + host + 'leaflet.js';
-  js.onload = function() { leafletLoading = false; cb(); };
+  var js = document.createElement("script");
+  js.src = base + "/leaflet.js";
+  js.onload = function() {
+    leafletLoading = false;
+    cb();
+  };
   document.body.appendChild(js);
 }
 
 function toggleMap() {
-  var drawer = document.getElementById('mapDrawer');
+  var drawer = document.getElementById("mapDrawer");
   if (!drawer) return;
-  drawer.classList.toggle('open');
-  if (drawer.classList.contains('open')) {
+  drawer.classList.toggle("open");
+  if (drawer.classList.contains("open")) {
     updateDistanceLabel();
     loadLeaflet(function() {
       setTimeout(renderMap, 250);
@@ -71,14 +86,14 @@ function toggleMap() {
 function renderMap() {
   if (!window.L) return;
   var pos = new L.LatLng(lastLat, lastLon);
-  var tileServer = '{s}.tile.openstreetmap' + '.org/{z}/{x}/{y}.png';
+  var tileUrl = ["https:/", "{s}.tile.openstreetmap.org", "{z}", "{x}", "{y}.png"].join("/");
 
   if (!map) {
-    map = L.map('carMap', { zoomControl: false, attributionControl: false }).setView(pos, 15);
-    L.tileLayer('https://' + tileServer, { maxZoom: 19 }).addTo(map);
+    map = L.map("carMap", { zoomControl: false, attributionControl: false }).setView(pos, 15);
+    L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
 
     var pin = L.divIcon({
-      className: 'car-pin',
+      className: "car-pin",
       html: '<div style="width:16px;height:16px;background:#ff6a00;border:2.5px solid #fff;border-radius:50%;box-shadow:0 0 18px #ff6a00;"></div>',
       iconSize: new L.Point(16, 16),
       iconAnchor: new L.Point(8, 8)
@@ -86,8 +101,8 @@ function renderMap() {
 
     marker = L.marker(pos, { icon: pin }).addTo(map);
     circle = L.circle(pos, {
-      color: '#ff6a00',
-      fillColor: '#ff6a00',
+      color: "#ff6a00",
+      fillColor: "#ff6a00",
       fillOpacity: 0.16,
       weight: 1.5,
       radius: lastAcc
@@ -104,94 +119,96 @@ function renderMap() {
 
 function runS(n, m) {
   var mapAct = {
-    'StarLine_Status': 'status',
-    'StarLine_Start': 'start',
-    'StarLine_Stop': 'stop',
-    'StarLine_Arm': 'arm',
-    'StarLine_Disarm': 'disarm'
+    "StarLine_Status": "status",
+    "StarLine_Start": "start",
+    "StarLine_Stop": "stop",
+    "StarLine_Arm": "arm",
+    "StarLine_Disarm": "disarm"
   };
-  var act = mapAct[n] || 'status';
+  var act = mapAct[n] || "status";
   if (m) showToast(m);
 
-  fetch(API_URL + '?action=' + act + '&t=' + Date.now())
+  fetch(API_URL + "?action=" + act + "&t=" + Date.now())
     .then(function(r) { return r.json(); })
     .then(function(d) {
       if (!d.error) {
         try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
         updateUI(d);
-        if (m) showToast('Готово');
+        if (m) showToast("Готово");
       } else {
-        showToast('Ошибка: ' + d.error);
+        showToast("Ошибка: " + d.error);
       }
     })
-    .catch(function() { showToast('Ошибка сети'); });
+    .catch(function() {
+      showToast("Ошибка сети");
+    });
 }
 
 function updateUI(d) {
-  function isTrue(v) { return v == 1 || v === true || v == 'true'; }
-  function isFalse(v) { return v == 0 || v === false || v == 'false'; }
+  function isTrue(v) { return v == 1 || v === true || v == "true"; }
+  function isFalse(v) { return v == 0 || v === false || v == "false"; }
 
-  if (d.engine !== undefined && d.engine !== null) document.getElementById('valEngine').innerHTML = d.engine + ' <small>°C</small>';
-  if (d.cabin !== undefined && d.cabin !== null) document.getElementById('valCabin').innerHTML = d.cabin + ' <small>°C</small>';
-  if (d.odo !== undefined && d.odo !== null) document.getElementById('valOdo').textContent = d.odo;
+  if (d.engine !== undefined && d.engine !== null) document.getElementById("valEngine").innerHTML = d.engine + " <small>°C</small>";
+  if (d.cabin !== undefined && d.cabin !== null) document.getElementById("valCabin").innerHTML = d.cabin + " <small>°C</small>";
+  if (d.odo !== undefined && d.odo !== null) document.getElementById("valOdo").textContent = d.odo;
   if (d.fuel !== undefined && d.fuel !== null) {
-    document.getElementById('valFuel').innerHTML = d.fuel + ' <small>%</small>';
-    document.getElementById('fuelBar').style.width = d.fuel + '%';
+    document.getElementById("valFuel").innerHTML = d.fuel + " <small>%</small>";
+    document.getElementById("fuelBar").style.width = d.fuel + "%";
   }
   if (d.volt !== undefined && d.volt !== null) {
-    var vNum = parseFloat(String(d.volt).replace(',', '.'));
-    document.getElementById('valVolt').textContent = (!isNaN(vNum) ? vNum.toFixed(1) : d.volt) + ' В';
+    var vNum = parseFloat(String(d.volt).replace(",", "."));
+    document.getElementById("valVolt").textContent = (!isNaN(vNum) ? vNum.toFixed(1) : d.volt) + " В";
   }
-  if (d.gsm !== undefined && d.gsm !== null) document.getElementById('valGsm').textContent = d.gsm + '%';
-  if (d.sim !== undefined && d.sim !== null) document.getElementById('valSim').textContent = d.sim + ' ₽';
+  if (d.gsm !== undefined && d.gsm !== null) document.getElementById("valGsm").textContent = d.gsm + "%";
+  if (d.sim !== undefined && d.sim !== null) document.getElementById("valSim").textContent = d.sim + " ₽";
 
   if (d.lat && d.lon) {
     lastLat = parseFloat(d.lon);
     lastLon = parseFloat(d.lat);
     if (d.acc) lastAcc = parseInt(d.acc, 10);
-    var drawer = document.getElementById('mapDrawer');
-    if (drawer && drawer.classList.contains('open')) renderMap();
+    var drawer = document.getElementById("mapDrawer");
+    if (drawer && drawer.classList.contains("open")) renderMap();
   }
 
   var isRunning = isTrue(d.run) || isTrue(d.ign);
   var tSec = parseInt(d.timer, 10);
-  var tStr = (!isNaN(tSec) && tSec > 0) ? ' (' + Math.ceil(tSec / 60) + ' мин)' : '';
+  var tStr = (!isNaN(tSec) && tSec > 0) ? " (" + Math.ceil(tSec / 60) + " мин)" : "";
 
-  var s1 = isFalse(d.arm) ? 'Снято с охраны' : 'На охране';
-  var s2 = isRunning ? ('ДВС запущен' + tStr) : 'ДВС выкл';
-  document.getElementById('guardStatus').textContent = s1 + ' • ' + s2;
+  var s1 = isFalse(d.arm) ? "Снято с охраны" : "На охране";
+  var s2 = isRunning ? ("ДВС запущен" + tStr) : "ДВС выкл";
+  document.getElementById("guardStatus").textContent = s1 + " • " + s2;
 
-  var pRing = document.getElementById('podiumRing');
-  var sRing = document.getElementById('sRing');
-  var sTxt = document.getElementById('sTxt');
+  var pRing = document.getElementById("podiumRing");
+  var sRing = document.getElementById("sRing");
+  var sTxt = document.getElementById("sTxt");
   if (isRunning) {
-    pRing.classList.add('running');
-    sRing.classList.add('running');
-    sTxt.textContent = 'ON';
+    pRing.classList.add("running");
+    sRing.classList.add("running");
+    sTxt.textContent = "ON";
   } else {
-    pRing.classList.remove('running');
-    sRing.classList.remove('running');
-    sTxt.textContent = 'START';
+    pRing.classList.remove("running");
+    sRing.classList.remove("running");
+    sTxt.textContent = "START";
   }
 
-  document.getElementById('zD').classList.toggle('on', isTrue(d.door));
-  document.getElementById('zH').classList.toggle('on', isTrue(d.hood));
-  document.getElementById('zT').classList.toggle('on', isTrue(d.trunk));
-  document.getElementById('badgeBox').classList.toggle('warn', isTrue(d.door) || isTrue(d.hood) || isTrue(d.trunk));
+  document.getElementById("zD").classList.toggle("on", isTrue(d.door));
+  document.getElementById("zH").classList.toggle("on", isTrue(d.hood));
+  document.getElementById("zT").classList.toggle("on", isTrue(d.trunk));
+  document.getElementById("badgeBox").classList.toggle("warn", isTrue(d.door) || isTrue(d.hood) || isTrue(d.trunk));
 
   if (isFalse(d.arm)) {
-    document.getElementById('bArm').classList.remove('active');
-    document.getElementById('bDis').classList.add('active');
+    document.getElementById("bArm").classList.remove("active");
+    document.getElementById("bDis").classList.add("active");
   } else {
-    document.getElementById('bArm').classList.add('active');
-    document.getElementById('bDis').classList.remove('active');
+    document.getElementById("bArm").classList.add("active");
+    document.getElementById("bDis").classList.remove("active");
   }
 }
 
-window.addEventListener('load', function() {
+window.addEventListener("load", function() {
   try {
     var saved = localStorage.getItem(CACHE_KEY);
     if (saved) updateUI(JSON.parse(saved));
   } catch (e) {}
-  runS('StarLine_Status', 'Обновление...');
+  runS("StarLine_Status", "Обновление...");
 });
