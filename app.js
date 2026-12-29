@@ -1,4 +1,4 @@
-var API_URL = "https://yandexcloud.net";
+var API_URL = "https://" + "functions.yandexcloud.net/d4eu55uoe9jh2mktrvt3";
 
 function showToast(m){
   var t=document.getElementById('toast');
