@@ -7,13 +7,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Peugeot 2008">
 <link rel="apple-touch-icon" href="IMG_4176.png">
+<link rel="stylesheet" href="https://unpkg.com">
 <title>Peugeot 2008</title>
 <style>
 :root{--bg:#040507;--glass:rgba(255,255,255,.04);--brd:rgba(255,255,255,.08);--acc:#ff6a00;--acc-l:#ff9e44;--grn:#00f5a0;--txt:#fff;--mut:#7d8590}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22,13,7,.45) 38%,var(--bg) 72%) var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 18px);min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;overflow-x:hidden}
 .top-nav{display:flex;justify-content:space-between;align-items:center;z-index:10}
-.nav-btn{width:42px;height:42px;border-radius:50%;background:var(--glass);border:1px solid var(--brd);backdrop-filter:blur(12px);color:var(--txt);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+.nav-btn{width:42px;height:42px;border-radius:50%;background:var(--glass);border:1px solid var(--brd);backdrop-filter:blur(12px);color:var(--txt);font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
 .nav-btn:active{transform:scale(.92);border-color:var(--acc)}
 .status-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:20px;background:var(--glass);border:1px solid var(--brd);backdrop-filter:blur(10px);font-size:12px;font-weight:500;color:#e2e8f0;transition:.3s}
 .status-pill.warn{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.5);color:#fca5a5;box-shadow:0 0 20px rgba(239,68,68,.25)}
@@ -57,6 +58,14 @@ body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22
 .stop-row{display:flex;justify-content:center;margin-top:10px}
 .stopb{background:rgba(255,106,0,.06);border:1px solid rgba(255,106,0,.28);color:#e2e8f0;padding:6px 18px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer}
 .stopb:active{background:rgba(239,68,68,.2);border-color:#ef4444;color:#fca5a5}
+.drawer{position:fixed;inset:0;background:rgba(4,5,7,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:80;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;justify-content:space-between;transform:translateX(100%);transition:transform .32s cubic-bezier(.22,1,.36,1)}
+.drawer.open{transform:translateX(0)}
+.d-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.d-title{font-size:18px;font-weight:700;letter-spacing:.5px}
+.d-sub{font-size:11px;color:var(--acc-l);margin-top:2px}
+.map-box{flex:1;border-radius:22px;overflow:hidden;border:1px solid rgba(255,106,0,.3);box-shadow:0 12px 32px rgba(0,0,0,.8);position:relative;background:#0a0c10}
+#carMap{width:100%;height:100%}
+.nav-go{margin-top:14px;width:100%;padding:14px;border-radius:16px;background:linear-gradient(90deg,var(--acc),#ff8c24);border:none;color:#fff;font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 8px 24px rgba(255,106,0,.35);cursor:pointer}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%) translateY(-10px);background:rgba(15,17,22,.92);backdrop-filter:blur(12px);border:1px solid var(--acc);box-shadow:0 8px 25px rgba(255,106,0,.3);color:#fff;padding:8px 18px;border-radius:24px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -64,12 +73,12 @@ body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22
 <body>
   <div>
     <div class="top-nav">
-      <button class="nav-btn" onclick="runS('StarLine_Status','Обновление...')">↻</button>
+      <button class="nav-btn" onclick="toggleMap()" title="Карта">📍</button>
       <div class="status-pill" id="badgeBox">
         <span class="dot"></span>
         <span id="guardStatus">На охране • ДВС выкл</span>
       </div>
-      <button class="nav-btn" onclick="runS('StarLine_Status','Проверка...')">⚙</button>
+      <button class="nav-btn" onclick="runS('StarLine_Status','Обновление...')" title="Обновить">↻</button>
     </div>
     <div class="header-title">
       <h1>PEUGEOT 2008</h1>
@@ -79,7 +88,7 @@ body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22
   <div class="hero">
     <div class="ring" id="podiumRing"></div>
     <div class="car-stage">
-      <img class="car-main" src="IMG_4175.png" alt="Peugeot 2008">
+      <img class="car-main" id="carImg" src="IMG_4175.png" alt="Peugeot 2008">
       <div class="za zh" id="zH">⚠️ Капот</div>
       <div class="za zd" id="zD">⚠️ Дверь</div>
       <div class="za zt" id="zT">⚠️ Багажник</div>
@@ -118,11 +127,13 @@ body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22
         <div class="side-circle active" id="bArm">🔒</div>
         <span>Lock</span>
       </button>
-      <div class="sring" id="sRing">
-        <button class="score" onclick="runS('StarLine_Start','Запуск ДВС...')">
-          <small>ENGINE</small>
-          <span id="sTxt">START</span>
-        </button>
+      <div class="start-wrapper">
+        <div class="sring" id="sRing">
+          <button class="score" onclick="runS('StarLine_Start','Запуск ДВС...')">
+            <small>ENGINE</small>
+            <span id="sTxt">START</span>
+          </button>
+        </div>
       </div>
       <button class="side-action" onclick="runS('StarLine_Disarm','Открытие...')">
         <div class="side-circle" id="bDis">🔓</div>
@@ -133,7 +144,20 @@ body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22
       <button class="stopb" onclick="runS('StarLine_Stop','Остановка ДВС...')">■ Заглушить двигатель</button>
     </div>
   </div>
+  <!-- Выезжающая панель с GSM-картой -->
+  <div class="drawer" id="mapDrawer">
+    <div class="d-head">
+      <div>
+        <div class="d-title">Местоположение авто</div>
+        <div class="d-sub" id="mapCoordsTxt">Определение по GSM...</div>
+      </div>
+      <button class="nav-btn" onclick="toggleMap()">✕</button>
+    </div>
+    <div class="map-box"><div id="carMap"></div></div>
+    <button class="nav-go" onclick="openNavigator()">Открыть в Яндекс.Картах</button>
+  </div>
   <div class="toast" id="toast">Команда отправлена</div>
-  <script src="app.js?v=7"></script>
+  <script src="https://unpkg.com"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
