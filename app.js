@@ -1,5 +1,5 @@
 var API_URL = "https://" + "functions.yandexcloud.net/d4eu55uoe9jh2mktrvt3";
-var CACHE_KEY = "peugeot2008_state_v7";
+var CACHE_KEY = "peugeot2008_state_v8";
 var lastLat = 52.0336;
 var lastLon = 113.5010;
 var lastAcc = 350;
@@ -71,7 +71,7 @@ function toggleMap() {
 function renderMap() {
   if (!window.L) return;
   var pos = new L.LatLng(lastLat, lastLon);
-      var tileServer = 'server.arcgisonline' + '.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+  var tileServer = '{s}.tile.openstreetmap' + '.org/{z}/{x}/{y}.png';
 
   if (!map) {
     map = L.map('carMap', { zoomControl: false, attributionControl: false }).setView(pos, 15);
@@ -88,8 +88,8 @@ function renderMap() {
     circle = L.circle(pos, {
       color: '#ff6a00',
       fillColor: '#ff6a00',
-      fillOpacity: 0.14,
-      weight: 1,
+      fillOpacity: 0.16,
+      weight: 1.5,
       radius: lastAcc
     }).addTo(map);
   } else {
@@ -113,7 +113,7 @@ function runS(n, m) {
   var act = mapAct[n] || 'status';
   if (m) showToast(m);
 
-  fetch(API_URL + '?action=' + act)
+  fetch(API_URL + '?action=' + act + '&t=' + Date.now())
     .then(function(r) { return r.json(); })
     .then(function(d) {
       if (!d.error) {
