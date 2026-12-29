@@ -22,11 +22,12 @@ if(g('volt'))document.getElementById('valVolt').textContent=g('volt')+' В';
 if(g('gsm'))document.getElementById('valGsm').textContent=g('gsm');
 if(g('sim'))document.getElementById('valSim').textContent=g('sim')+' ₽';
 
+var isRunning=isTrue(g('run'))||isTrue(g('ign'));
 var s1=isFalse(g('arm'))?'Снято с охраны':'На охране';
-var s2=isTrue(g('run'))?'ДВС запущен':(isTrue(g('ign'))?'Зажигание вкл':'ДВС выкл');
+var s2=isRunning?'ДВС запущен':'ДВС выкл';
 document.getElementById('guardStatus').textContent=g('status')?g('status'):(s1+' • '+s2);
 
-if(isTrue(g('run'))||isTrue(g('ign'))){
+if(isRunning){
   document.getElementById('podiumRing').classList.add('running');
   document.getElementById('sRing').classList.add('running');
   document.getElementById('sTxt').textContent='ON';
