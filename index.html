@@ -9,80 +9,131 @@
 <link rel="apple-touch-icon" href="IMG_4176.png">
 <title>Peugeot 2008</title>
 <style>
-:root{--bg:#050608;--glass:rgba(20,23,30,.88);--brd:rgba(255,255,255,.09);--acc:#ff6b00;--txt:#f8fafc;--mut:#7c8594;--grn:#10b981}
+:root{--bg:#040507;--glass:rgba(255,255,255,.04);--brd:rgba(255,255,255,.08);--acc:#ff6a00;--acc-l:#ff9e44;--grn:#00f5a0;--txt:#fff;--mut:#7d8590}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
-body{background:radial-gradient(circle at 50% 25%,#1d120a 0%,var(--bg) 58%);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 16px);min-height:100vh;display:flex;flex-direction:column;justify-content:space-between}
-.top{display:flex;justify-content:space-between;align-items:center}
-.tag{font-size:11px;letter-spacing:2px;color:var(--acc);font-weight:700}
-.name{font-size:24px;font-weight:800}
-.badge{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:4px 10px;border-radius:20px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.28);font-size:11px;font-weight:600;color:var(--grn)}
-.badge.warn{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.4);color:#fca5a5}
-.dot{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
-.sync{width:40px;height:40px;border-radius:13px;background:var(--glass);border:1px solid var(--brd);color:var(--txt);font-size:18px;display:flex;align-items:center;justify-content:center}
-.hero{position:relative;display:flex;justify-content:center;align-items:center;margin:2px 0}
-.car-wrap{position:relative;width:92%;max-width:340px;display:flex;justify-content:center}
-.car-wrap img{width:100%;max-height:165px;object-fit:contain;position:relative;z-index:2;filter:drop-shadow(0 14px 20px rgba(0,0,0,.85))}
-.ring{position:absolute;bottom:6px;width:270px;height:48px;border-radius:50%;border:1px solid rgba(255,107,0,.38);box-shadow:0 0 32px rgba(255,107,0,.28),inset 0 0 18px rgba(255,107,0,.18);transform:rotateX(62deg);z-index:1;transition:.3s}
-.ring.running{border-color:rgba(16,185,129,.6);box-shadow:0 0 38px rgba(16,185,129,.4),inset 0 0 20px rgba(16,185,129,.25)}
-.za{position:absolute;z-index:4;background:rgba(239,68,68,.92);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;box-shadow:0 0 14px rgba(239,68,68,.8);display:none;align-items:center;gap:4px}.za.on{display:flex}
-.zh{top:33%;left:22%}.zd{top:45%;left:55%}.zt{top:25%;right:4%}
-.strip{display:flex;justify-content:space-between;background:var(--glass);border:1px solid var(--brd);border-radius:15px;padding:9px 16px}
-.ti{display:flex;flex-direction:column;align-items:center;gap:2px}
-.tl{font-size:10px;color:var(--mut);text-transform:uppercase}
-.tv{font-size:13px;font-weight:700}.tv.acc{color:var(--acc)}
-.hub{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 6px}
-.lbtn{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;color:var(--mut);font-size:11px;font-weight:600}
-.lc{width:54px;height:54px;border-radius:17px;background:var(--glass);border:1px solid var(--brd);color:var(--txt);font-size:19px;display:flex;align-items:center;justify-content:center}
-.lc.active{border-color:var(--acc);box-shadow:0 0 14px rgba(255,107,0,.25)}
-.sring{width:106px;height:106px;border-radius:50%;padding:5px;background:conic-gradient(from 180deg,#ff6b00,#ff9e44,#9a3412,#ff6b00);box-shadow:0 0 28px rgba(255,107,0,.35);display:flex;align-items:center;justify-content:center}
-.sring.running{background:conic-gradient(from 180deg,#10b981,#34d399,#065f46,#10b981);box-shadow:0 0 32px rgba(16,185,129,.45)}
-.score{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#262b36,#0c0e12);border:1px solid rgba(255,255,255,.12);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.pwr{color:var(--acc);font-size:16px;font-weight:700;line-height:1}.sring.running .pwr{color:var(--grn)}
-.score small{font-size:9px;letter-spacing:1.4px;color:var(--mut);font-weight:700}.score span{font-size:13px;font-weight:800;letter-spacing:.8px}
-.stopw{display:flex;justify-content:center;margin-bottom:10px}
-.stopb{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#fca5a5;padding:6px 16px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.box{background:var(--glass);border:1px solid var(--brd);border-radius:16px;padding:12px 14px}
-.bt{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;font-weight:600}
-.bn{font-size:19px;font-weight:800;margin-top:5px}.bn small{font-size:12px;font-weight:600;color:var(--mut)}
-.fbar{width:100%;height:4px;background:rgba(255,255,255,.08);border-radius:4px;margin-top:5px;overflow:hidden}
-.fprog{height:100%;width:65%;background:linear-gradient(90deg,var(--acc),#fb923c)}
-.toast{position:fixed;top:54px;left:50%;transform:translateX(-50%);background:#181b22;border:1px solid var(--acc);color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
-.toast.show{opacity:1}
+body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22,13,7,.45) 38%,var(--bg) 72%) var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 18px);min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;overflow-x:hidden}
+.top-nav{display:flex;justify-content:space-between;align-items:center;z-index:10}
+.nav-btn{width:42px;height:42px;border-radius:50%;background:var(--glass);border:1px solid var(--brd);backdrop-filter:blur(12px);color:var(--txt);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+.nav-btn:active{transform:scale(.92);border-color:var(--acc)}
+.status-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:20px;background:var(--glass);border:1px solid var(--brd);backdrop-filter:blur(10px);font-size:12px;font-weight:500;color:#e2e8f0;transition:.3s}
+.status-pill.warn{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.5);color:#fca5a5;box-shadow:0 0 20px rgba(239,68,68,.25)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.status-pill.warn .dot{background:#ef4444;box-shadow:0 0 10px #ef4444}
+.header-title{text-align:center;margin-top:10px}
+.header-title h1{font-size:26px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;background:linear-gradient(180deg,#fff 30%,#cbd5e1 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header-sub{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;font-weight:600;letter-spacing:2px;color:var(--acc-l);text-transform:uppercase}
+.hero{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:10px 0 6px;padding-bottom:24px}
+.car-stage{position:relative;width:100%;max-width:350px;display:flex;justify-content:center;align-items:center}
+.car-main{width:94%;max-height:175px;object-fit:contain;position:relative;z-index:3;filter:drop-shadow(0 12px 24px rgba(0,0,0,.9));-webkit-box-reflect:below -14px linear-gradient(transparent 55%,rgba(255,106,0,.16) 85%,rgba(255,255,255,.25) 100%)}
+.ring{position:absolute;bottom:4px;width:280px;height:44px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,106,0,.38) 0%,transparent 70%);border-bottom:1px solid rgba(255,136,0,.5);box-shadow:0 8px 35px rgba(255,106,0,.35);transform:rotateX(65deg);z-index:1;transition:.4s}
+.ring.running{background:radial-gradient(ellipse at center,rgba(0,245,160,.35) 0%,transparent 70%);border-bottom-color:rgba(0,245,160,.6);box-shadow:0 8px 40px rgba(0,245,160,.45)}
+.za{position:absolute;z-index:6;background:rgba(220,38,38,.92);border:1px solid rgba(255,150,150,.5);color:#fff;font-size:10px;font-weight:700;padding:4px 9px;border-radius:12px;box-shadow:0 0 18px rgba(239,68,68,.85);display:none;align-items:center;gap:4px}
+.za.on{display:flex}.zh{top:28%;left:18%}.zd{top:44%;left:52%}.zt{top:22%;right:6%}
+.telemetry-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.t-card{background:linear-gradient(180deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,.015) 100%);border:1px solid var(--brd);border-radius:18px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;text-align:center;backdrop-filter:blur(12px)}
+.t-icon{width:28px;height:28px;border-radius:9px;background:rgba(255,106,0,.14);border:1px solid rgba(255,106,0,.3);color:var(--acc-l);display:flex;align-items:center;justify-content:center;font-size:13px;margin-bottom:8px}
+.t-val{font-size:17px;font-weight:700;color:#fff}.t-val small{font-size:11px;font-weight:500;color:var(--mut)}
+.t-lbl{font-size:9px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;margin-top:3px}
+.fbar{width:75%;height:3px;background:rgba(255,255,255,.1);border-radius:3px;margin-top:5px;overflow:hidden}
+.fprog{height:100%;width:65%;background:linear-gradient(90deg,var(--acc),#ffcc70);box-shadow:0 0 8px var(--acc)}
+.sys-strip{display:flex;justify-content:space-around;align-items:center;margin:10px 0 4px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05)}
+.sys-item{font-size:11px;color:var(--mut)}.sys-item b{color:#e2e8f0;font-weight:600}.sys-item b.acc-txt{color:var(--acc-l)}
+.controls-dock{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 4px}
+.side-action{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:none;color:var(--mut);font-size:11px;font-weight:500;cursor:pointer}
+.side-circle{width:52px;height:52px;border-radius:50%;background:var(--glass);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);color:#cbd5e1;font-size:19px;display:flex;align-items:center;justify-content:center;transition:.25s}
+.side-circle.active{background:rgba(255,106,0,.16);border-color:var(--acc);color:var(--acc-l);box-shadow:0 0 22px rgba(255,106,0,.35)}
+.side-action:active .side-circle{transform:scale(.92)}
+.sring{position:relative;width:116px;height:116px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,106,0,.28) 0%,transparent 70%);box-shadow:0 0 28px rgba(255,106,0,.65),0 0 60px rgba(255,85,0,.35),inset 0 0 24px rgba(255,130,30,.7);border:2px solid #ff8c24;transition:.4s}
+.sring::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px dashed rgba(255,136,0,.65);filter:blur(2px);animation:spinGlow 9s linear infinite;pointer-events:none}
+.sring.running{background:radial-gradient(circle,rgba(0,245,160,.25) 0%,transparent 70%);border-color:var(--grn);box-shadow:0 0 30px rgba(0,245,160,.55),0 0 65px rgba(0,245,160,.25),inset 0 0 24px rgba(0,245,160,.6)}
+.sring.running::before{border-color:rgba(0,245,160,.65)}
+@keyframes spinGlow{0%{transform:rotate(0deg) scale(1);opacity:.85}50%{transform:rotate(180deg) scale(1.03);opacity:1}100%{transform:rotate(360deg) scale(1);opacity:.85}}
+.score{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#24150c 0%,#07080b 85%);border:1.5px solid rgba(255,165,80,.55);box-shadow:inset 0 2px 14px rgba(255,106,0,.45);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.15s}
+.score:active{transform:scale(.94)}
+.sring.running .score{background:radial-gradient(circle at 50% 30%,#0d1f18 0%,#07080b 85%);border-color:rgba(0,245,160,.5);box-shadow:inset 0 2px 12px rgba(0,245,160,.35)}
+.score small{font-size:10px;letter-spacing:1.5px;color:#e2e8f0;font-weight:600}
+.score span{font-size:15px;font-weight:800;letter-spacing:1px;margin-top:2px;color:#fff;text-shadow:0 0 14px rgba(255,130,30,.95)}
+.sring.running .score span{text-shadow:0 0 12px rgba(0,245,160,.8)}
+.stop-row{display:flex;justify-content:center;margin-top:10px}
+.stopb{background:rgba(255,106,0,.06);border:1px solid rgba(255,106,0,.28);color:#e2e8f0;padding:6px 18px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer}
+.stopb:active{background:rgba(239,68,68,.2);border-color:#ef4444;color:#fca5a5}
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%) translateY(-10px);background:rgba(15,17,22,.92);backdrop-filter:blur(12px);border:1px solid var(--acc);box-shadow:0 8px 25px rgba(255,106,0,.3);color:#fff;padding:8px 18px;border-radius:24px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
-<div>
-  <div class="top">
-    <div><div class="tag">PEUGEOT • I-COCKPIT</div><div class="name">2008 GT</div><div class="badge" id="badgeBox"><span class="dot"></span><span id="guardStatus">На охране • ДВС выкл</span></div></div>
-    <button class="sync" onclick="runS('StarLine_Status','Синхронизация...')">↻</button>
+  <div>
+    <div class="top-nav">
+      <button class="nav-btn" onclick="runS('StarLine_Status','Обновление...')">↻</button>
+      <div class="status-pill" id="badgeBox">
+        <span class="dot"></span>
+        <span id="guardStatus">На охране • ДВС выкл</span>
+      </div>
+      <button class="nav-btn" onclick="runS('StarLine_Status','Проверка...')">⚙</button>
+    </div>
+    <div class="header-title">
+      <h1>PEUGEOT 2008</h1>
+      <div class="header-sub">⚡ GT LINE • STARLINE</div>
+    </div>
   </div>
   <div class="hero">
     <div class="ring" id="podiumRing"></div>
-    <div class="car-wrap">
-      <img src="IMG_4175.png" alt="Peugeot 2008">
-      <div class="za zh" id="zH">⚠️ Капот</div><div class="za zd" id="zD">⚠️ Дверь</div><div class="za zt" id="zT">⚠️ Багажник</div>
+    <div class="car-stage">
+      <img class="car-main" src="IMG_4175.png" alt="Peugeot 2008">
+      <div class="za zh" id="zH">⚠️ Капот</div>
+      <div class="za zd" id="zD">⚠️ Дверь</div>
+      <div class="za zt" id="zT">⚠️ Багажник</div>
     </div>
   </div>
-  <div class="strip">
-    <div class="ti"><span class="tl">АКБ</span><span class="tv acc" id="valVolt">12.6 В</span></div>
-    <div class="ti"><span class="tl">Сигнал GSM</span><span class="tv" id="valGsm">78%</span></div>
-    <div class="ti"><span class="tl">Баланс SIM</span><span class="tv" id="valSim">340 ₽</span></div>
+  <div>
+    <div class="telemetry-row">
+      <div class="t-card">
+        <div class="t-icon">🌡</div>
+        <div class="t-val" id="valEngine">+18 <small>°C</small></div>
+        <div class="t-lbl">Двигатель</div>
+      </div>
+      <div class="t-card">
+        <div class="t-icon">❄</div>
+        <div class="t-val" id="valCabin">+21 <small>°C</small></div>
+        <div class="t-lbl">Салон</div>
+      </div>
+      <div class="t-card">
+        <div class="t-icon">🛣</div>
+        <div class="t-val" id="valOdo">48 320</div>
+        <div class="t-lbl">Пробег км</div>
+      </div>
+      <div class="t-card">
+        <div class="t-icon">⛽</div>
+        <div class="t-val" id="valFuel">65 <small>%</small></div>
+        <div class="fbar"><div class="fprog" id="fuelBar"></div></div>
+      </div>
+    </div>
+    <div class="sys-strip">
+      <div class="sys-item">АКБ: <b class="acc-txt" id="valVolt">12.6 В</b></div>
+      <div class="sys-item">GSM: <b id="valGsm">78%</b></div>
+      <div class="sys-item">SIM: <b id="valSim">340 ₽</b></div>
+    </div>
+    <div class="controls-dock">
+      <button class="side-action" onclick="runS('StarLine_Arm','Закрытие...')">
+        <div class="side-circle active" id="bArm">🔒</div>
+        <span>Lock</span>
+      </button>
+      <div class="sring" id="sRing">
+        <button class="score" onclick="runS('StarLine_Start','Запуск ДВС...')">
+          <small>ENGINE</small>
+          <span id="sTxt">START</span>
+        </button>
+      </div>
+      <button class="side-action" onclick="runS('StarLine_Disarm','Открытие...')">
+        <div class="side-circle" id="bDis">🔓</div>
+        <span>Unlock</span>
+      </button>
+    </div>
+    <div class="stop-row">
+      <button class="stopb" onclick="runS('StarLine_Stop','Остановка ДВС...')">■ Заглушить двигатель</button>
+    </div>
   </div>
-  <div class="hub">
-    <button class="lbtn" onclick="runS('StarLine_Arm','Закрытие...')"><div class="lc active" id="bArm">🔒</div><span>Закрыть</span></button>
-    <div class="sring" id="sRing"><button class="score" onclick="runS('StarLine_Start','Запуск ДВС...')"><div class="pwr">⏻</div><small>ENGINE</small><span id="sTxt">START</span></button></div>
-    <button class="lbtn" onclick="runS('StarLine_Disarm','Открытие...')"><div class="lc" id="bDis">🔓</div><span>Открыть</span></button>
-  </div>
-  <div class="stopw"><button class="stopb" onclick="runS('StarLine_Stop','Остановка ДВС...')">■ Заглушить ДВС</button></div>
-</div>
-<div class="grid">
-  <div class="box"><div class="bt"><span>Двигатель</span><span>🌡</span></div><div class="bn" id="valEngine">+18 <small>°C</small></div></div>
-  <div class="box"><div class="bt"><span>Салон</span><span>❄</span></div><div class="bn" id="valCabin">+21 <small>°C</small></div></div>
-  <div class="box"><div class="bt"><span>Пробег</span><span>🛣</span></div><div class="bn" id="valOdo">48 320 <small>км</small></div></div>
-  <div class="box"><div class="bt"><span>Топливо</span><span>⛽</span></div><div class="bn" id="valFuel">65 <small>%</small></div><div class="fbar"><div class="fprog" id="fuelBar"></div></div></div>
-</div>
-<div class="toast" id="toast">Команда отправлена</div>
-  <script src="app.js?v=6"></script>
+  <div class="toast" id="toast">Команда отправлена</div>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
