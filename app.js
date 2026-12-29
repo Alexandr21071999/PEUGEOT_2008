@@ -1,40 +1,60 @@
-function runS(n,m){
+var API_URL = "https://yandexcloud.net";
+
+function showToast(m){
   var t=document.getElementById('toast');
   t.textContent=m;
   t.classList.add('show');
-  setTimeout(function(){t.classList.remove('show')},2500);
-  location.href='shortcuts://run-shortcut?name='+encodeURIComponent(n);
+  setTimeout(function(){t.classList.remove('show')},3000);
 }
 
-function applyData(queryStr){
-  if(!queryStr)return;
-  var q=queryStr.indexOf('?')!==-1?queryStr.split('?')[1]:queryStr;
-  var p=new URLSearchParams(q);
-  function g(k){return p.get(k)}
-  function isTrue(v){return v=='1'||v=='true'||v=='True'||v=='Да'}
-  function isFalse(v){return v=='0'||v=='false'||v=='False'||v=='Нет'}
+function runS(n,m){
+  var map={
+    'StarLine_Status':'status',
+    'StarLine_Start':'start',
+    'StarLine_Stop':'stop',
+    'StarLine_Arm':'arm',
+    'StarLine_Disarm':'disarm'
+  };
+  var act=map[n]||'status';
+  showToast(m);
+  fetch(API_URL+'?action='+act)
+    .then(function(r){return r.json()})
+    .then(function(d){
+      if(!d.error){
+        updateUI(d);
+        showToast('Готово');
+      }else{
+        showToast('Ошибка: '+d.error);
+      }
+    })
+    .catch(function(){showToast('Ошибка сети')});
+}
 
-  if(g('engine'))document.getElementById('valEngine').innerHTML=g('engine')+' <small>°C</small>';
-  if(g('cabin'))document.getElementById('valCabin').innerHTML=g('cabin')+' <small>°C</small>';
-  if(g('odo'))document.getElementById('valOdo').innerHTML=g('odo')+' <small>км</small>';
-  if(g('fuel')){
-    document.getElementById('valFuel').innerHTML=g('fuel')+' <small>%</small>';
-    document.getElementById('fuelBar').style.width=g('fuel')+'%';
-  }
-  if(g('volt')){
-    var vNum=parseFloat(g('volt').replace(',','.'));
-    document.getElementById('valVolt').textContent=(!isNaN(vNum)?vNum.toFixed(1):g('volt'))+' В';
-  }
-  if(g('gsm'))document.getElementById('valGsm').textContent=g('gsm').replace('%25','%');
-  if(g('sim'))document.getElementById('valSim').textContent=g('sim')+' ₽';
+function updateUI(d){
+  function isTrue(v){return v==1||v===true||v=='true'}
+  function isFalse(v){return v==0||v===false||v=='false'}
 
-  var isRunning=isTrue(g('run'))||isTrue(g('ign'));
-  var tSec=parseInt(g('timer'),10);
+  if(d.engine!==undefined)document.getElementById('valEngine').innerHTML=d.engine+' <small>°C</small>';
+  if(d.cabin!==undefined)document.getElementById('valCabin').innerHTML=d.cabin+' <small>°C</small>';
+  if(d.odo!==undefined)document.getElementById('valOdo').innerHTML=d.odo+' <small>км</small>';
+  if(d.fuel!==undefined){
+    document.getElementById('valFuel').innerHTML=d.fuel+' <small>%</small>';
+    document.getElementById('fuelBar').style.width=d.fuel+'%';
+  }
+  if(d.volt!==undefined){
+    var vNum=parseFloat(String(d.volt).replace(',','.'));
+    document.getElementById('valVolt').textContent=(!isNaN(vNum)?vNum.toFixed(1):d.volt)+' В';
+  }
+  if(d.gsm!==undefined)document.getElementById('valGsm').textContent=d.gsm+'%';
+  if(d.sim!==undefined)document.getElementById('valSim').textContent=d.sim+' ₽';
+
+  var isRunning=isTrue(d.run)||isTrue(d.ign);
+  var tSec=parseInt(d.timer,10);
   var tStr=(!isNaN(tSec)&&tSec>0)?' ('+Math.ceil(tSec/60)+' мин)':'';
 
-  var s1=isFalse(g('arm'))?'Снято с охраны':'На охране';
+  var s1=isFalse(d.arm)?'Снято с охраны':'На охране';
   var s2=isRunning?('ДВС запущен'+tStr):'ДВС выкл';
-  document.getElementById('guardStatus').textContent=g('status')?g('status'):(s1+' • '+s2);
+  document.getElementById('guardStatus').textContent=s1+' • '+s2;
 
   var pRing=document.getElementById('podiumRing');
   var sRing=document.getElementById('sRing');
@@ -49,12 +69,12 @@ function applyData(queryStr){
     sTxt.textContent='START';
   }
 
-  document.getElementById('zD').classList.toggle('on',isTrue(g('door')));
-  document.getElementById('zH').classList.toggle('on',isTrue(g('hood')));
-  document.getElementById('zT').classList.toggle('on',isTrue(g('trunk')));
-  document.getElementById('badgeBox').classList.toggle('warn',isTrue(g('door'))||isTrue(g('hood'))||isTrue(g('trunk')));
+  document.getElementById('zD').classList.toggle('on',isTrue(d.door));
+  document.getElementById('zH').classList.toggle('on',isTrue(d.hood));
+  document.getElementById('zT').classList.toggle('on',isTrue(d.trunk));
+  document.getElementById('badgeBox').classList.toggle('warn',isTrue(d.door)||isTrue(d.hood)||isTrue(d.trunk));
 
-  if(isFalse(g('arm'))){
+  if(isFalse(d.arm)){
     document.getElementById('bArm').classList.remove('active');
     document.getElementById('bDis').classList.add('active');
   }else{
@@ -63,17 +83,4 @@ function applyData(queryStr){
   }
 }
 
-applyData(location.search);
-
-function checkClipboard(){
-  if(navigator.clipboard&&navigator.clipboard.readText){
-    navigator.clipboard.readText().then(function(txt){
-      if(txt&&txt.indexOf('PEUGEOT_2008')!==-1){
-        applyData(txt);
-      }
-    }).catch(function(){});
-  }
-}
-
-window.addEventListener('focus',checkClipboard);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)checkClipboard()});
+window.addEventListener('load',function(){runS('StarLine_Status','Обновление...')});
