@@ -85,6 +85,7 @@ body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22
       <div class="header-sub">⚡ GT LINE • STARLINE</div>
     </div>
   </div>
+
   <div class="hero">
     <div class="ring" id="podiumRing"></div>
     <div class="car-stage">
@@ -94,6 +95,7 @@ body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22
       <div class="za zt" id="zT">⚠️ Багажник</div>
     </div>
   </div>
+
   <div>
     <div class="telemetry-row">
       <div class="t-card">
@@ -117,16 +119,19 @@ body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22
         <div class="fbar"><div class="fprog" id="fuelBar"></div></div>
       </div>
     </div>
+
     <div class="sys-strip">
       <div class="sys-item">АКБ: <b class="acc-txt" id="valVolt">12.6 В</b></div>
       <div class="sys-item">GSM: <b id="valGsm">78%</b></div>
       <div class="sys-item">SIM: <b id="valSim">340 ₽</b></div>
     </div>
+
     <div class="controls-dock">
       <button class="side-action" onclick="runS('StarLine_Arm','Закрытие...')">
         <div class="side-circle active" id="bArm">🔒</div>
         <span>Lock</span>
       </button>
+
       <div class="start-wrapper">
         <div class="sring" id="sRing">
           <button class="score" onclick="runS('StarLine_Start','Запуск ДВС...')">
@@ -135,16 +140,18 @@ body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22
           </button>
         </div>
       </div>
+
       <button class="side-action" onclick="runS('StarLine_Disarm','Открытие...')">
         <div class="side-circle" id="bDis">🔓</div>
         <span>Unlock</span>
       </button>
     </div>
+
     <div class="stop-row">
       <button class="stopb" onclick="runS('StarLine_Stop','Остановка ДВС...')">■ Заглушить двигатель</button>
     </div>
   </div>
-  <!-- Выезжающая панель с GSM-картой -->
+
   <div class="drawer" id="mapDrawer">
     <div class="d-head">
       <div>
@@ -156,8 +163,9 @@ body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22
     <div class="map-box"><div id="carMap"></div></div>
     <button class="nav-go" onclick="openNavigator()">Открыть в Яндекс.Картах</button>
   </div>
+
   <div class="toast" id="toast">Команда отправлена</div>
   <script src="https://unpkg.com"></script>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
