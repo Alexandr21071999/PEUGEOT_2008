@@ -71,7 +71,7 @@ function toggleMap() {
 function renderMap() {
   if (!window.L) return;
   var pos = new L.LatLng(lastLat, lastLon);
-    var tileServer = '{s}.tile.openstreetmap' + '.org/{z}/{x}/{y}.png';
+      var tileServer = 'server.arcgisonline' + '.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
 
   if (!map) {
     map = L.map('carMap', { zoomControl: false, attributionControl: false }).setView(pos, 15);
