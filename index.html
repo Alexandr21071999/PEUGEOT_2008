@@ -1,86 +1,108 @@
-var API_URL = "https://yandexcloud.net";
-
-function showToast(m){
-  var t=document.getElementById('toast');
-  t.textContent=m;
-  t.classList.add('show');
-  setTimeout(function(){t.classList.remove('show')},3000);
-}
-
-function runS(n,m){
-  var map={
-    'StarLine_Status':'status',
-    'StarLine_Start':'start',
-    'StarLine_Stop':'stop',
-    'StarLine_Arm':'arm',
-    'StarLine_Disarm':'disarm'
-  };
-  var act=map[n]||'status';
-  showToast(m);
-  fetch(API_URL+'?action='+act)
-    .then(function(r){return r.json()})
-    .then(function(d){
-      if(!d.error){
-        updateUI(d);
-        showToast('Готово');
-      }else{
-        showToast('Ошибка: '+d.error);
-      }
-    })
-    .catch(function(){showToast('Ошибка сети')});
-}
-
-function updateUI(d){
-  function isTrue(v){return v==1||v===true||v=='true'}
-  function isFalse(v){return v==0||v===false||v=='false'}
-
-  if(d.engine!==undefined)document.getElementById('valEngine').innerHTML=d.engine+' <small>°C</small>';
-  if(d.cabin!==undefined)document.getElementById('valCabin').innerHTML=d.cabin+' <small>°C</small>';
-  if(d.odo!==undefined)document.getElementById('valOdo').innerHTML=d.odo+' <small>км</small>';
-  if(d.fuel!==undefined){
-    document.getElementById('valFuel').innerHTML=d.fuel+' <small>%</small>';
-    document.getElementById('fuelBar').style.width=d.fuel+'%';
-  }
-  if(d.volt!==undefined){
-    var vNum=parseFloat(String(d.volt).replace(',','.'));
-    document.getElementById('valVolt').textContent=(!isNaN(vNum)?vNum.toFixed(1):d.volt)+' В';
-  }
-  if(d.gsm!==undefined)document.getElementById('valGsm').textContent=d.gsm+'%';
-  if(d.sim!==undefined)document.getElementById('valSim').textContent=d.sim+' ₽';
-
-  var isRunning=isTrue(d.run)||isTrue(d.ign);
-  var tSec=parseInt(d.timer,10);
-  var tStr=(!isNaN(tSec)&&tSec>0)?' ('+Math.ceil(tSec/60)+' мин)':'';
-
-  var s1=isFalse(d.arm)?'Снято с охраны':'На охране';
-  var s2=isRunning?('ДВС запущен'+tStr):'ДВС выкл';
-  document.getElementById('guardStatus').textContent=s1+' • '+s2;
-
-  var pRing=document.getElementById('podiumRing');
-  var sRing=document.getElementById('sRing');
-  var sTxt=document.getElementById('sTxt');
-  if(isRunning){
-    pRing.classList.add('running');
-    sRing.classList.add('running');
-    sTxt.textContent='ON';
-  }else{
-    pRing.classList.remove('running');
-    sRing.classList.remove('running');
-    sTxt.textContent='START';
-  }
-
-  document.getElementById('zD').classList.toggle('on',isTrue(d.door));
-  document.getElementById('zH').classList.toggle('on',isTrue(d.hood));
-  document.getElementById('zT').classList.toggle('on',isTrue(d.trunk));
-  document.getElementById('badgeBox').classList.toggle('warn',isTrue(d.door)||isTrue(d.hood)||isTrue(d.trunk));
-
-  if(isFalse(d.arm)){
-    document.getElementById('bArm').classList.remove('active');
-    document.getElementById('bDis').classList.add('active');
-  }else{
-    document.getElementById('bArm').classList.add('active');
-    document.getElementById('bDis').classList.remove('active');
-  }
-}
-
-window.addEventListener('load',function(){runS('StarLine_Status','Обновление...')});
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PEUGEOT 2008">
+<title>PEUGEOT 2008 GT</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
+  body{background:#0b0d12;color:#fff;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:env(safe-area-inset-top,20px) 18px env(safe-area-inset-bottom,20px);overflow-x:hidden}
+  .top{display:flex;justify-content:space-between;align-items:center;padding-top:10px}
+  .title h1{font-size:20px;font-weight:700;letter-spacing:.5px}
+  .title span{color:#00e5a0;font-size:12px;font-weight:600;letter-spacing:1.5px}
+  .refresh{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .refresh:active{transform:scale(.92);background:rgba(255,255,255,.15)}
+  .badge{margin:14px auto 0;padding:8px 16px;border-radius:20px;background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.25);color:#00e5a0;font-size:13px;font-weight:600;text-align:center;transition:.3s}
+  .badge.warn{background:rgba(255,77,77,.12);border-color:rgba(255,77,77,.35);color:#ff5c5c}
+  .car-wrap{position:relative;margin:18px auto;width:100%;max-width:340px;height:190px;display:flex;align-items:center;justify-content:center}
+  .podium{position:absolute;bottom:14px;width:270px;height:54px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,170,255,.28) 0%,transparent 72%);border:1px solid rgba(0,170,255,.25);transition:.4s}
+  .podium.running{background:radial-gradient(ellipse at center,rgba(0,229,160,.35) 0%,transparent 72%);border-color:rgba(0,229,160,.45)}
+  .car-svg{width:290px;z-index:2;filter:drop-shadow(0 12px 18px rgba(0,0,0,.8))}
+  .zones{display:flex;justify-content:center;gap:10px;margin-bottom:14px}
+  .zone{font-size:11px;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.05);color:#6c7589;border:1px solid transparent}
+  .zone.on{color:#ff5c5c;background:rgba(255,77,77,.12);border-color:rgba(255,77,77,.3)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:12px 14px}
+  .card .lbl{font-size:11px;color:#7e879c;margin-bottom:4px}
+  .card .val{font-size:20px;font-weight:700}
+  .card .val small{font-size:12px;font-weight:500;color:#9aa3b8}
+  .bar-bg{width:100%;height:5px;background:rgba(255,255,255,.08);border-radius:4px;margin-top:6px;overflow:hidden}
+  .bar-fill{height:100%;width:65%;background:linear-gradient(90deg,#00aaff,#00e5a0);border-radius:4px;transition:.4s}
+  .sub-row{display:flex;justify-content:space-between;background:rgba(255,255,255,.03);border-radius:12px;padding:9px 14px;font-size:12px;color:#9aa3b8;margin-bottom:16px}
+  .sub-row b{color:#fff}
+  .controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:6px}
+  .btn{flex:1;height:52px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+  .btn.active{background:rgba(0,229,160,.14);border-color:rgba(0,229,160,.4);color:#00e5a0}
+  .btn:active{transform:scale(.95)}
+  .start-ring{width:84px;height:84px;border-radius:50%;background:linear-gradient(145deg,#161b26,#0d1017);border:2px solid rgba(0,170,255,.45);box-shadow:0 0 22px rgba(0,170,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.3s;flex-shrink:0}
+  .start-ring.running{border-color:#00e5a0;box-shadow:0 0 26px rgba(0,229,160,.35)}
+  .start-ring span{font-size:13px;font-weight:800;letter-spacing:1px}
+  .start-ring small{font-size:9px;color:#7e879c;margin-top:2px}
+  .start-ring:active{transform:scale(.93)}
+  .stop-btn{width:100%;margin-top:10px;height:40px;border-radius:12px;background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.25);color:#ff6b6b;font-size:12px;font-weight:600;cursor:pointer}
+  .toast{position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-80px);background:#1b2230;border:1px solid rgba(255,255,255,.15);padding:10px 18px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;transition:.3s;z-index:99}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+</head>
+<body>
+  <div id="toast" class="toast">Синхронизация...</div>
+  <div>
+    <div class="top">
+      <div class="title">
+        <h1>PEUGEOT 2008</h1>
+        <span>GT LINE • STARLINE</span>
+      </div>
+      <button class="refresh" onclick="runS('StarLine_Status','Обновление...')">↻</button>
+    </div>
+    <div id="badgeBox" class="badge"><span id="guardStatus">На охране • ДВС выкл</span></div>
+    <div class="car-wrap">
+      <div id="podiumRing" class="podium"></div>
+      <svg class="car-svg" viewBox="0 0 320 130" fill="none">
+        <path d="M28 84 L42 54 Q52 44 74 42 L134 26 Q165 22 198 30 L254 48 Q284 54 294 72 L298 86 Q298 94 286 94 L266 94 A24 24 0 0 0 218 94 L106 94 A24 24 0 0 0 58 94 L34 94 Q24 94 28 84 Z" fill="#1c222e" stroke="#46526b" stroke-width="2"/>
+        <path d="M84 44 L136 30 Q164 27 192 33 L236 48 L84 48 Z" fill="#0d1118"/>
+        <circle cx="82" cy="94" r="19" fill="#0b0d12" stroke="#6c7a96" stroke-width="3"/>
+        <circle cx="82" cy="94" r="9" fill="#2c3547"/>
+        <circle cx="242" cy="94" r="19" fill="#0b0d12" stroke="#6c7a96" stroke-width="3"/>
+        <circle cx="242" cy="94" r="9" fill="#2c3547"/>
+        <path d="M282 64 L294 68 L286 73 Z" fill="#00e5a0"/>
+        <path d="M30 68 L38 66 L36 74 Z" fill="#ff4d4d"/>
+      </svg>
+    </div>
+    <div class="zones">
+      <div id="zD" class="zone">Двери</div>
+      <div id="zH" class="zone">Капот</div>
+      <div id="zT" class="zone">Багажник</div>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="lbl">Двигатель</div><div id="valEngine" class="val">-- <small>°C</small></div></div>
+      <div class="card"><div class="lbl">Салон</div><div id="valCabin" class="val">-- <small>°C</small></div></div>
+      <div class="card"><div class="lbl">Пробег</div><div id="valOdo" class="val">-- <small>км</small></div></div>
+      <div class="card">
+        <div class="lbl">Топливо</div>
+        <div id="valFuel" class="val">-- <small>%</small></div>
+        <div class="bar-bg"><div id="fuelBar" class="bar-fill"></div></div>
+      </div>
+    </div>
+    <div class="sub-row">
+      <span>АКБ: <b id="valVolt">-- В</b></span>
+      <span>GSM: <b id="valGsm">--%</b></span>
+      <span>SIM: <b id="valSim">-- ₽</b></span>
+    </div>
+  </div>
+  <div>
+    <div class="controls">
+      <button id="bArm" class="btn active" onclick="runS('StarLine_Arm','Постановка на охрану...')">🔒 Закрыть</button>
+      <div id="sRing" class="start-ring" onclick="runS('StarLine_Start','Запуск двигателя...')">
+        <span id="sTxt">START</span>
+        <small>ENGINE</small>
+      </div>
+      <button id="bDis" class="btn" onclick="runS('StarLine_Disarm','Снятие с охраны...')">🔓 Открыть</button>
+    </div>
+    <button class="stop-btn" onclick="runS('StarLine_Stop','Остановка двигателя...')">Заглушить ДВС</button>
+  </div>
+  <script src="app.js?v=7"></script>
+</body>
+</html>
