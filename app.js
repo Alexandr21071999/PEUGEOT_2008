@@ -1,7 +1,9 @@
 var API_URL = "https://" + "functions.yandexcloud.net/d4eu55uoe9jh2mktrvt3";
-var CACHE_KEY = "peugeot2008_state_v3";
+var CACHE_KEY = "peugeot2008_state_v5";
 var lastLat = 55.8854;
 var lastLon = 37.6531;
+var lastAcc = 350;
+var map = null, marker = null, circle = null, leafletLoading = false;
 
 function showToast(m) {
   var t = document.getElementById('toast');
@@ -11,9 +13,67 @@ function showToast(m) {
   setTimeout(function() { t.classList.remove('show'); }, 2500);
 }
 
-function openMap() {
-  var url = "https://" + "yandex.ru/maps/?pt=" + lastLon + "," + lastLat + "&z=16&l=map";
-  window.open(url, "_blank");
+function loadLeaflet(cb) {
+  if (window.L) { cb(); return; }
+  if (leafletLoading) return;
+  leafletLoading = true;
+
+  var css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = 'https://' + 'https://unpkg.com';
+  document.head.appendChild(css);
+
+  var js = document.createElement('script');
+  js.src = 'https://' + 'https://unpkg.com';
+  js.onload = function() { leafletLoading = false; cb(); };
+  document.body.appendChild(js);
+}
+
+function toggleMap() {
+  var drawer = document.getElementById('mapDrawer');
+  if (!drawer) return;
+  drawer.classList.toggle('open');
+  if (drawer.classList.contains('open')) {
+    loadLeaflet(function() {
+      setTimeout(renderMap, 250);
+    });
+  }
+}
+
+function renderMap() {
+  if (!window.L) return;
+  var pos = [lastLat, lastLon];
+  var tiles = 'https://' + '{s}about:sanitized{z}/{x}/{y}{r}.png';
+
+  if (!map) {
+    map = L.map('carMap', { zoomControl: false, attributionControl: false }).setView(pos, 15);
+    L.tileLayer(tiles, { maxZoom: 19 }).addTo(map);
+
+    var pin = L.divIcon({
+      className: 'car-pin',
+      html: '<div style="width:16px;height:16px;background:#ff6a00;border:2.5px solid #fff;border-radius:50%;box-shadow:0 0 18px #ff6a00;"></div>',
+      iconSize:,
+      iconAnchor: [8, 8]
+    });
+
+    marker = L.marker(pos, { icon: pin }).addTo(map);
+    circle = L.circle(pos, {
+      color: '#ff6a00',
+      fillColor: '#ff6a00',
+      fillOpacity: 0.14,
+      weight: 1,
+      radius: lastAcc
+    }).addTo(map);
+  } else {
+    map.invalidateSize();
+    map.setView(pos, 15);
+    marker.setLatLng(pos);
+    circle.setLatLng(pos);
+    circle.setRadius(lastAcc);
+  }
+
+  var info = document.getElementById('mapCoordsTxt');
+  if (info) info.textContent = lastLat.toFixed(4) + ', ' + lastLon.toFixed(4) + ' (±' + lastAcc + ' м GSM)';
 }
 
 function runS(n, m) {
@@ -60,8 +120,11 @@ function updateUI(d) {
   if (d.sim !== undefined && d.sim !== null) document.getElementById('valSim').textContent = d.sim + ' ₽';
 
   if (d.lat && d.lon) {
-    lastLat = parseFloat(d.lat);
-    lastLon = parseFloat(d.lon);
+    lastLat = parseFloat(d.lon);
+    lastLon = parseFloat(d.lat);
+    if (d.acc) lastAcc = parseInt(d.acc, 10);
+    var drawer = document.getElementById('mapDrawer');
+    if (drawer && drawer.classList.contains('open')) renderMap();
   }
 
   var isRunning = isTrue(d.run) || isTrue(d.ign);
