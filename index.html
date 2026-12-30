@@ -12,17 +12,17 @@
 :root{--bg:#040507;--glass:rgba(255,255,255,.04);--brd:rgba(255,255,255,.08);--acc:#ff6a00;--acc-l:#ff9e44;--grn:#00f5a0;--txt:#fff;--mut:#7d8590}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22,13,7,.45) 38%,var(--bg) 72%) var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 18px);min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;overflow-x:hidden}
-.top-nav{display:flex;justify-content:space-between;align-items:center;z-index:10}
-.nav-btn{width:42px;height:42px;border-radius:50%;background:var(--glass);border:1px solid var(--brd);backdrop-filter:blur(12px);color:var(--txt);font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
-.nav-btn:active{transform:scale(.92);border-color:var(--acc)}
+.top-nav{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:60;pointer-events:auto}
+.nav-btn{width:44px;height:44px;border-radius:50%;background:var(--glass);border:1px solid var(--brd);backdrop-filter:blur(12px);color:var(--txt);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;z-index:65;transition:.2s}
+.nav-btn:active{transform:scale(.9);border-color:var(--acc)}
 .status-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:20px;background:var(--glass);border:1px solid var(--brd);backdrop-filter:blur(10px);font-size:12px;font-weight:500;color:#e2e8f0;transition:.3s}
 .status-pill.warn{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.5);color:#fca5a5;box-shadow:0 0 20px rgba(239,68,68,.25)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
 .status-pill.warn .dot{background:#ef4444;box-shadow:0 0 10px #ef4444}
-.header-title{text-align:center;margin-top:10px}
+.header-title{text-align:center;margin-top:10px;pointer-events:none}
 .header-title h1{font-size:26px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;background:linear-gradient(180deg,#fff 30%,#cbd5e1 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .header-sub{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;font-weight:600;letter-spacing:2px;color:var(--acc-l);text-transform:uppercase}
-.hero{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:10px 0 6px;padding-bottom:24px}
+.hero{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:10px 0 6px;padding-bottom:24px;pointer-events:none}
 .car-stage{position:relative;width:100%;max-width:350px;display:flex;justify-content:center;align-items:center}
 .car-main{width:94%;max-height:175px;object-fit:contain;position:relative;z-index:3;filter:drop-shadow(0 12px 24px rgba(0,0,0,.9));-webkit-box-reflect:below -14px linear-gradient(transparent 55%,rgba(255,106,0,.16) 85%,rgba(255,255,255,.25) 100%)}
 .ring{position:absolute;bottom:4px;width:280px;height:44px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,106,0,.38) 0%,transparent 70%);border-bottom:1px solid rgba(255,136,0,.5);box-shadow:0 8px 35px rgba(255,106,0,.35);transform:rotateX(65deg);z-index:1;transition:.4s}
@@ -38,7 +38,7 @@ body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22
 .fprog{height:100%;width:65%;background:linear-gradient(90deg,var(--acc),#ffcc70);box-shadow:0 0 8px var(--acc)}
 .sys-strip{display:flex;justify-content:space-around;align-items:center;margin:10px 0 4px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05)}
 .sys-item{font-size:11px;color:var(--mut)}.sys-item b{color:#e2e8f0;font-weight:600}.sys-item b.acc-txt{color:var(--acc-l)}
-.controls-dock{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 4px}
+.controls-dock{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 4px;position:relative;z-index:20}
 .side-action{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:none;color:var(--mut);font-size:11px;font-weight:500;cursor:pointer}
 .side-circle{width:52px;height:52px;border-radius:50%;background:var(--glass);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);color:#cbd5e1;font-size:19px;display:flex;align-items:center;justify-content:center;transition:.25s}
 .side-circle.active{background:rgba(255,106,0,.16);border-color:var(--acc);color:var(--acc-l);box-shadow:0 0 22px rgba(255,106,0,.35)}
@@ -54,7 +54,7 @@ body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22
 .score small{font-size:10px;letter-spacing:1.5px;color:#e2e8f0;font-weight:600}
 .score span{font-size:15px;font-weight:800;letter-spacing:1px;margin-top:2px;color:#fff;text-shadow:0 0 14px rgba(255,130,30,.95)}
 .sring.running .score span{text-shadow:0 0 12px rgba(0,245,160,.8)}
-.stop-row{display:flex;justify-content:center;margin-top:10px}
+.stop-row{display:flex;justify-content:center;margin-top:10px;position:relative;z-index:20}
 .stopb{background:rgba(255,106,0,.06);border:1px solid rgba(255,106,0,.28);color:#e2e8f0;padding:6px 18px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer}
 .stopb:active{background:rgba(239,68,68,.2);border-color:#ef4444;color:#fca5a5}
 .drawer{position:fixed;inset:0;background:rgba(4,5,7,.95);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:80;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .32s cubic-bezier(.22,1,.36,1)}
@@ -63,24 +63,21 @@ body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22
 .d-title{font-size:18px;font-weight:700}
 .d-sub{font-size:11px;color:var(--acc-l);margin-top:2px}
 .map-box{flex:1;border-radius:22px;overflow:hidden;border:1px solid rgba(255,106,0,.35);box-shadow:0 12px 32px rgba(0,0,0,.85);background:#0a0c10}
-#carMap{width:100%;height:100%}
-.toast{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%) translateY(-10px);background:rgba(15,17,22,.92);backdrop-filter:blur(12px);border:1px solid var(--acc);box-shadow:0 8px 25px rgba(255,106,0,.3);color:#fff;padding:8px 18px;border-radius:24px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:
-  .toast{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%) translateY(-10px);background:rgba(15,17,22,.92);backdrop-filter:blur(12px);border:1px solid var(--acc);box-shadow:0 8px 25px rgba(255,106,0,.3);color:#fff;padding:8px 18px;border-radius:24px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  #carMap{-webkit-filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%);filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%)}
+#carMap{width:100%;height:100%;-webkit-filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%);filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%)}
 .car-pin{-webkit-filter:invert(100%) hue-rotate(180deg);filter:invert(100%) hue-rotate(180deg)}
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%) translateY(-10px);background:rgba(15,17,22,.95);backdrop-filter:blur(12px);border:1px solid var(--acc);box-shadow:0 8px 25px rgba(255,106,0,.4);color:#fff;padding:8px 18px;border-radius:24px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
-
 </head>
 <body>
   <div>
     <div class="top-nav">
-      <button class="nav-btn" onclick="toggleMap()" title="Локация">📍</button>
+      <button type="button" class="nav-btn" onclick="toggleMap()" title="Локация">📍</button>
       <div class="status-pill" id="badgeBox">
         <span class="dot"></span>
         <span id="guardStatus">На охране • ДВС выкл</span>
       </div>
-      <button class="nav-btn" onclick="runS('StarLine_Status','Обновление...')" title="Обновить">↻</button>
+      <button type="button" class="nav-btn" onclick="runS('StarLine_Status','Обновление...')" title="Обновить">↻</button>
     </div>
     <div class="header-title">
       <h1>PEUGEOT 2008</h1>
@@ -129,28 +126,28 @@ body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22
     </div>
 
     <div class="controls-dock">
-      <button class="side-action" onclick="runS('StarLine_Arm','Закрытие...')">
+      <button type="button" class="side-action" onclick="runS('StarLine_Arm','Закрытие...')">
         <div class="side-circle active" id="bArm">🔒</div>
         <span>Lock</span>
       </button>
 
       <div class="start-wrapper">
         <div class="sring" id="sRing">
-          <button class="score" onclick="runS('StarLine_Start','Запуск ДВС...')">
+          <button type="button" class="score" onclick="runS('StarLine_Start','Запуск ДВС...')">
             <small>ENGINE</small>
             <span id="sTxt">START</span>
           </button>
         </div>
       </div>
 
-      <button class="side-action" onclick="runS('StarLine_Disarm','Открытие...')">
+      <button type="button" class="side-action" onclick="runS('StarLine_Disarm','Открытие...')">
         <div class="side-circle" id="bDis">🔓</div>
         <span>Unlock</span>
       </button>
     </div>
 
     <div class="stop-row">
-      <button class="stopb" onclick="runS('StarLine_Stop','Остановка ДВС...')">■ Заглушить двигатель</button>
+      <button type="button" class="stopb" onclick="runS('StarLine_Stop','Остановка ДВС...')">■ Заглушить двигатель</button>
     </div>
   </div>
 
@@ -160,12 +157,12 @@ body{background:radial-gradient(circle at 50% 34%,rgba(255,106,0,.16) 0%,rgba(22
         <div class="d-title">Местоположение авто</div>
         <div class="d-sub" id="mapCoordsTxt">Зона GSM</div>
       </div>
-      <button class="nav-btn" onclick="toggleMap()">✕</button>
+      <button type="button" class="nav-btn" onclick="toggleMap()">✕</button>
     </div>
     <div class="map-box"><div id="carMap"></div></div>
   </div>
 
   <div class="toast" id="toast">Команда отправлена</div>
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>
