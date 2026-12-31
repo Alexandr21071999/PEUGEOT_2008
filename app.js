@@ -1,5 +1,4 @@
-var API_URL = ["https:/", "functions.yandexcloud.net", "d4eu55uoe9jh2mktrvt3"].join("/");
-var CACHE_KEY = "peugeot2008_state_v9";
+var CACHE_KEY = "peugeot2008_state_ios_v1";
 var lastLat = 52.0336;
 var lastLon = 113.5010;
 var lastAcc = 350;
@@ -13,9 +12,10 @@ function showToast(m) {
   if (!t) return;
   t.textContent = m;
   t.classList.add("show");
-  setTimeout(function() {
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function() {
     t.classList.remove("show");
-  }, 2500);
+  }, 2600);
 }
 
 function calcDistance(lat1, lon1, lat2, lon2) {
@@ -27,9 +27,7 @@ function calcDistance(lat1, lon1, lat2, lon2) {
           Math.sin(dLon / 2) * Math.sin(dLon / 2);
   var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   var d = R * c;
-  if (d < 1) {
-    return Math.round(d * 1000) + " м";
-  }
+  if (d < 1) return Math.round(d * 1000) + " м";
   return Math.round(d).toLocaleString("ru-RU") + " км";
 }
 
@@ -43,20 +41,16 @@ function updateDistanceLabel() {
     navigator.geolocation.getCurrentPosition(function(pos) {
       var dist = calcDistance(pos.coords.latitude, pos.coords.longitude, lastLat, lastLon);
       info.textContent = "До авто: " + dist + " • " + baseTxt;
-    }, function() {}, { timeout: 5000 });
+    }, function() {}, { timeout: 4000, maximumAge: 60000 });
   }
 }
 
 function loadLeaflet(cb) {
-  if (window.L) {
-    cb();
-    return;
-  }
+  if (window.L) { if (cb) cb(); return; }
   if (leafletLoading) return;
   leafletLoading = true;
 
   var base = ["https:/", "unpkg.com", "leaflet@1.9.4", "dist"].join("/");
-
   var css = document.createElement("link");
   css.rel = "stylesheet";
   css.href = base + "/leaflet.css";
@@ -64,10 +58,7 @@ function loadLeaflet(cb) {
 
   var js = document.createElement("script");
   js.src = base + "/leaflet.js";
-  js.onload = function() {
-    leafletLoading = false;
-    cb();
-  };
+  js.onload = function() { leafletLoading = false; if (cb) cb(); };
   document.body.appendChild(js);
 }
 
@@ -77,9 +68,7 @@ function toggleMap() {
   drawer.classList.toggle("open");
   if (drawer.classList.contains("open")) {
     updateDistanceLabel();
-    loadLeaflet(function() {
-      setTimeout(renderMap, 250);
-    });
+    loadLeaflet(function() { setTimeout(renderMap, 120); });
   }
 }
 
@@ -117,31 +106,28 @@ function renderMap() {
   updateDistanceLabel();
 }
 
-function runS(n, m) {
-  var mapAct = {
-    "StarLine_Status": "status",
-    "StarLine_Start": "start",
-    "StarLine_Stop": "stop",
-    "StarLine_Arm": "arm",
-    "StarLine_Disarm": "disarm"
-  };
-  var act = mapAct[n] || "status";
+// Запуск iOS Команды с возвратом результата в приложение
+function runS(shortcutName, m) {
   if (m) showToast(m);
+  var returnUrl = window.location.href.split("?")[0].split("#")[0];
+  var url = "shortcuts://x-callback-url/run-shortcut?name=" +
+            encodeURIComponent(shortcutName) +
+            "&x-success=" + encodeURIComponent(returnUrl);
+  window.location.href = url;
+}
 
-  fetch(API_URL + "?action=" + act + "&t=" + Date.now())
-    .then(function(r) { return r.json(); })
-    .then(function(d) {
-      if (!d.error) {
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
-        updateUI(d);
-        if (m) showToast("Готово");
-      } else {
-        showToast("Ошибка: " + d.error);
-      }
-    })
-    .catch(function() {
-      showToast("Ошибка сети");
-    });
+function parseCallbackData() {
+  var params = new URLSearchParams(window.location.search);
+  var raw = params.get("result") || params.get("data") || params.get("status");
+  if (raw) {
+    try {
+      var d = JSON.parse(raw);
+      localStorage.setItem(CACHE_KEY, JSON.stringify(d));
+      updateUI(d);
+      showToast("Данные обновлены");
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } catch (e) {}
+  }
 }
 
 function updateUI(d) {
@@ -150,7 +136,7 @@ function updateUI(d) {
 
   if (d.engine !== undefined && d.engine !== null) document.getElementById("valEngine").innerHTML = d.engine + " <small>°C</small>";
   if (d.cabin !== undefined && d.cabin !== null) document.getElementById("valCabin").innerHTML = d.cabin + " <small>°C</small>";
-  if (d.odo !== undefined && d.odo !== null) document.getElementById("valOdo").textContent = d.odo;
+  if (d.odo !== undefined && d.odo !== null) document.getElementById("valOdo").textContent = Number(d.odo).toLocaleString("ru-RU");
   if (d.fuel !== undefined && d.fuel !== null) {
     document.getElementById("valFuel").innerHTML = d.fuel + " <small>%</small>";
     document.getElementById("fuelBar").style.width = d.fuel + "%";
@@ -163,8 +149,15 @@ function updateUI(d) {
   if (d.sim !== undefined && d.sim !== null) document.getElementById("valSim").textContent = d.sim + " ₽";
 
   if (d.lat && d.lon) {
-    lastLat = parseFloat(d.lon);
-    lastLon = parseFloat(d.lat);
+    var latVal = parseFloat(d.lat);
+    var lonVal = parseFloat(d.lon);
+    if (latVal > 40 && latVal < 82) {
+      lastLat = latVal;
+      lastLon = lonVal;
+    } else {
+      lastLat = lonVal;
+      lastLon = latVal;
+    }
     if (d.acc) lastAcc = parseInt(d.acc, 10);
     var drawer = document.getElementById("mapDrawer");
     if (drawer && drawer.classList.contains("open")) renderMap();
@@ -210,5 +203,6 @@ window.addEventListener("load", function() {
     var saved = localStorage.getItem(CACHE_KEY);
     if (saved) updateUI(JSON.parse(saved));
   } catch (e) {}
-  runS("StarLine_Status", "Обновление...");
+  parseCallbackData();
+  setTimeout(function() { loadLeaflet(); }, 1500);
 });
