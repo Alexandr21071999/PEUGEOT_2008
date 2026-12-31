@@ -1,4 +1,4 @@
-var CACHE_KEY = "peugeot2008_state_ios_v1";
+var CACHE_KEY = "peugeot2008_state_pwa_v1";
 var lastLat = 52.0336;
 var lastLon = 113.5010;
 var lastAcc = 350;
@@ -106,27 +106,64 @@ function renderMap() {
   updateDistanceLabel();
 }
 
-// Запуск iOS Команды с возвратом результата в приложение
 function runS(shortcutName, m) {
   if (m) showToast(m);
-  var returnUrl = window.location.href.split("?")[0].split("#")[0];
+  var baseHref = window.location.href.split("?")[0].split("#")[0];
   var url = "shortcuts://x-callback-url/run-shortcut?name=" +
             encodeURIComponent(shortcutName) +
-            "&x-success=" + encodeURIComponent(returnUrl);
+            "&x-success=" + encodeURIComponent(baseHref);
   window.location.href = url;
 }
 
 function parseCallbackData() {
   var params = new URLSearchParams(window.location.search);
-  var raw = params.get("result") || params.get("data") || params.get("status");
-  if (raw) {
+  var keys = ["engine", "cabin", "volt", "gsm", "sim", "odo", "fuel", "arm", "run", "ign", "door", "hood", "trunk", "timer", "lat", "lon", "acc"];
+  var d = {};
+  var hasAny = false;
+
+  try {
+    var old = localStorage.getItem(CACHE_KEY);
+    if (old) d = JSON.parse(old);
+  } catch (e) {}
+
+  // 1. Проверяем результат от «Остановить и вывести результат» (?result=...)
+  var resRaw = params.get("result");
+  if (resRaw) {
     try {
-      var d = JSON.parse(raw);
-      localStorage.setItem(CACHE_KEY, JSON.stringify(d));
-      updateUI(d);
-      showToast("Данные обновлены");
-      window.history.replaceState({}, document.title, window.location.pathname);
-    } catch (e) {}
+      var parsedJson = JSON.parse(resRaw);
+      Object.keys(parsedJson).forEach(function(k) {
+        if (parsedJson[k] !== null && parsedJson[k] !== "") {
+          d[k] = String(parsedJson[k]).replace("%", "").trim();
+          hasAny = true;
+        }
+      });
+    } catch (e) {
+      // Если передана строка вида engine=18&cabin=20...
+      var subParams = new URLSearchParams(resRaw.replace(/^\?/, ""));
+      keys.forEach(function(k) {
+        var val = subParams.get(k);
+        if (val !== null && val !== "" && val !== "%") {
+          d[k] = val.replace("%", "").trim();
+          hasAny = true;
+        }
+      });
+    }
+  }
+
+  // 2. Проверяем прямые параметры URL (?engine=18...)
+  keys.forEach(function(k) {
+    var val = params.get(k);
+    if (val !== null && val !== "" && val !== "%") {
+      d[k] = val.replace("%", "").trim();
+      hasAny = true;
+    }
+  });
+
+  if (hasAny) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
+    updateUI(d);
+    showToast("Данные обновлены");
+    window.history.replaceState({}, document.title, window.location.pathname);
   }
 }
 
