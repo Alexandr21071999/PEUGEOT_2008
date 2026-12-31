@@ -1,4 +1,5 @@
-var CACHE_KEY = "peugeot2008_state_pwa_v1";
+var API_URL = ["https:/", "functions.yandexcloud.net", "d4eu55uoe9jh2mktrvt3"].join("/");
+var CACHE_KEY = "peugeot2008_state_v10";
 var lastLat = 52.0336;
 var lastLon = 113.5010;
 var lastAcc = 350;
@@ -6,6 +7,7 @@ var map = null;
 var marker = null;
 var circle = null;
 var leafletLoading = false;
+var isBusy = false;
 
 function showToast(m) {
   var t = document.getElementById("toast");
@@ -106,65 +108,35 @@ function renderMap() {
   updateDistanceLabel();
 }
 
-function runS(shortcutName, m) {
+function runS(n, m) {
+  if (isBusy && n !== "StarLine_Status") return;
+  var mapAct = {
+    "StarLine_Status": "status",
+    "StarLine_Start": "start",
+    "StarLine_Stop": "stop",
+    "StarLine_Arm": "arm",
+    "StarLine_Disarm": "disarm"
+  };
+  var act = mapAct[n] || "status";
+  isBusy = true;
   if (m) showToast(m);
-  var baseHref = window.location.href.split("?")[0].split("#")[0];
-  var url = "shortcuts://x-callback-url/run-shortcut?name=" +
-            encodeURIComponent(shortcutName) +
-            "&x-success=" + encodeURIComponent(baseHref);
-  window.location.href = url;
-}
 
-function parseCallbackData() {
-  var params = new URLSearchParams(window.location.search);
-  var keys = ["engine", "cabin", "volt", "gsm", "sim", "odo", "fuel", "arm", "run", "ign", "door", "hood", "trunk", "timer", "lat", "lon", "acc"];
-  var d = {};
-  var hasAny = false;
-
-  try {
-    var old = localStorage.getItem(CACHE_KEY);
-    if (old) d = JSON.parse(old);
-  } catch (e) {}
-
-  // 1. Проверяем результат от «Остановить и вывести результат» (?result=...)
-  var resRaw = params.get("result");
-  if (resRaw) {
-    try {
-      var parsedJson = JSON.parse(resRaw);
-      Object.keys(parsedJson).forEach(function(k) {
-        if (parsedJson[k] !== null && parsedJson[k] !== "") {
-          d[k] = String(parsedJson[k]).replace("%", "").trim();
-          hasAny = true;
-        }
-      });
-    } catch (e) {
-      // Если передана строка вида engine=18&cabin=20...
-      var subParams = new URLSearchParams(resRaw.replace(/^\?/, ""));
-      keys.forEach(function(k) {
-        var val = subParams.get(k);
-        if (val !== null && val !== "" && val !== "%") {
-          d[k] = val.replace("%", "").trim();
-          hasAny = true;
-        }
-      });
-    }
-  }
-
-  // 2. Проверяем прямые параметры URL (?engine=18...)
-  keys.forEach(function(k) {
-    var val = params.get(k);
-    if (val !== null && val !== "" && val !== "%") {
-      d[k] = val.replace("%", "").trim();
-      hasAny = true;
-    }
-  });
-
-  if (hasAny) {
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
-    updateUI(d);
-    showToast("Данные обновлены");
-    window.history.replaceState({}, document.title, window.location.pathname);
-  }
+  fetch(API_URL + "?action=" + act + "&t=" + Date.now())
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      isBusy = false;
+      if (!d.error) {
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
+        updateUI(d);
+        if (m) showToast("Готово");
+      } else {
+        showToast("Ошибка: " + d.error);
+      }
+    })
+    .catch(function() {
+      isBusy = false;
+      showToast("Ошибка сети");
+    });
 }
 
 function updateUI(d) {
@@ -240,6 +212,6 @@ window.addEventListener("load", function() {
     var saved = localStorage.getItem(CACHE_KEY);
     if (saved) updateUI(JSON.parse(saved));
   } catch (e) {}
-  parseCallbackData();
+  runS("StarLine_Status", "Обновление...");
   setTimeout(function() { loadLeaflet(); }, 1500);
 });
